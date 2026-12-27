@@ -1,9 +1,41 @@
-export interface Batch { id: string; startDate: string; mode: "Offline" | "Online" | "Hybrid"; seatsLeft: number }
-export interface Course { id: string; title: string; exam: string; summary: string; duration: string; highlights: string[]; featured?: boolean }
-export interface Faculty { id: string; name: string; role: string; bio: string; photoUrl: string }
-export interface Achiever { id: string; name: string; exam: string; photoUrl: string }
-export interface Topper { id: string; name: string; rank: number; year: number; quote: string; youtubeId: string }
-export interface Testimonial { id: string; studentName: string; detail: string; text: string; photoUrl: string; videoId?: string }
-export interface CurrentAffair { id: string; title: string; publishedAt: string; summary: string }
-export interface Lead { name: string; phone: string; course: string }
-export type ServiceResult = { ok: true; reference: string } | { ok: false; error: string };
+export interface Course {
+  id: string;
+  title: string;
+  exam: string;
+  summary: string;
+  duration: string;
+  highlights: string[];
+  featured?: boolean;
+}
+
+
+export interface StudentProfile {
+  id: string;
+  name: string;
+  exam: string;
+  /** Optional approved portrait path from /public. */
+  photoUrl?: string;
+}
+
+export interface FacultyProfile {
+  id: string;
+  name: string;
+  role: string;
+  bio: string;
+  /** Optional approved portrait path from /public. */
+  photoUrl?: string;
+}
+
+
+export interface Testimonial {
+  id: string;
+  kind: "quote" | "video";
+  studentName: string;
+  detail: string;
+  /** Approved written feedback. Keep empty until a real quote is supplied. */
+  text?: string;
+  /** YouTube video ID; omit until an approved testimonial video is supplied. */
+  videoId?: string;
+  /** Optional approved local portrait path from /public. */
+  photoUrl?: string;
+}

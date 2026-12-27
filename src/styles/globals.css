@@ -121,72 +121,6 @@ body {
   display: block;
 }
 
-/* Tailwind expands shadow utilities into `--tw-shadow` at build time. Point
- * those generated utilities back to the live dark elevation tokens so the
- * class-based theme can adjust opacity without component-level overrides.
- *
- * Each override is part of its utility (`@utility`), so Tailwind emits it in
- * the utilities layer right after the base utilities and before every variant:
- * a later variant such as `disabled:shadow-none` wins in dark as it does in
- * light. (Written as plain rules outside the layers, they outranked every
- * variant, and a disabled button kept its shadow in dark.) The `:where()`
- * keeps the utility's own specificity and matches only an element that has
- * the base class inside `.dark`, so a variant on its own (`hover:shadow-xs`)
- * keeps its value as before. One change in dark: a shadow variant on an
- * element that also has a base shadow class (`shadow-sm hover:shadow-md`) now
- * takes effect, with its light value, where the base class's dark value used
- * to win in every state. */
-@utility shadow-2xs {
-  &:where(.dark .shadow-2xs) {
-    --tw-shadow: var(--shadow-2xs);
-  }
-}
-@utility shadow-xs {
-  &:where(.dark .shadow-xs) {
-    --tw-shadow: var(--shadow-xs);
-  }
-}
-@utility shadow-sm {
-  &:where(.dark .shadow-sm) {
-    --tw-shadow: var(--shadow-sm);
-  }
-}
-@utility shadow-md {
-  &:where(.dark .shadow-md) {
-    --tw-shadow: var(--shadow-md);
-  }
-}
-@utility shadow-lg {
-  &:where(.dark .shadow-lg) {
-    --tw-shadow: var(--shadow-lg);
-  }
-}
-@utility shadow-xl {
-  &:where(.dark .shadow-xl) {
-    --tw-shadow: var(--shadow-xl);
-  }
-}
-@utility shadow-card {
-  &:where(.dark .shadow-card) {
-    --tw-shadow: var(--shadow-card);
-  }
-}
-@utility shadow-dropdown {
-  &:where(.dark .shadow-dropdown) {
-    --tw-shadow: var(--shadow-dropdown);
-  }
-}
-@utility shadow-sidebar {
-  &:where(.dark .shadow-sidebar) {
-    --tw-shadow: var(--shadow-sidebar);
-  }
-}
-@utility shadow-waitlist {
-  &:where(.dark .shadow-waitlist) {
-    --tw-shadow: var(--shadow-waitlist);
-  }
-}
-
 /* Hide default expand arrow on Safari */
 details summary::-webkit-details-marker {
   display: none;
@@ -313,18 +247,6 @@ input[type="search"]::-webkit-search-cancel-button {
 .lg-sheen {
   opacity: var(--lg-sheen, 0.5);
   transition: opacity var(--lg-ms, 200ms) ease;
-}
-
-.lg-host {
-  box-shadow: var(--lg-shadow, none);
-  transition:
-    box-shadow var(--lg-ms, 200ms) ease,
-    transform var(--lg-ms, 200ms) ease;
-}
-
-.lg-host:hover {
-  box-shadow: var(--lg-shadow-hover, var(--lg-shadow, none));
-  transform: translateY(var(--lg-lift, 0px)) scale(var(--lg-scale, 1));
 }
 
 .group:hover .lg-tint.lg-hover {
@@ -1042,50 +964,54 @@ input[type="search"]::-webkit-search-cancel-button {
   }
 }
 
-/* Showcase card (docs index, landing, the starter's catalogue). */
-.landing-showcase-card {
-  transition: box-shadow 280ms ease;
-}
-
-.landing-showcase-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
-  border: 1px solid var(--color-border-button-default);
-  border-radius: inherit;
-  transition:
-    border-color 280ms ease,
-    box-shadow 280ms ease;
-}
-
-.dark .landing-showcase-card::after {
-  border-color: rgb(255 255 255 / 0.08);
-}
-
-@media (min-width: 640px) and (hover: hover) {
-  .landing-showcase-card:hover::after {
-    border-color: var(--color-border-button-hover);
-    box-shadow: inset 0 0 0 2px var(--color-border-button-hover);
-  }
-
-  /* Keyboard focus only: a clicked bookmark keeps the focus but not the ring.
-     Its own rule, so a browser without :has() still gets the hover above. */
-  .landing-showcase-card:has(:focus-visible)::after {
-    border-color: var(--color-border-button-hover);
-    box-shadow: inset 0 0 0 2px var(--color-border-button-hover);
-  }
-}
-
 /* ---- ACQ IAS additions ---- */
 html { scroll-behavior: smooth; scroll-padding-top: 88px; }
 body { overflow-x: clip; }
-@keyframes marquee { to { transform: translateX(-50%); } }
-.marquee__track { display: flex; width: max-content; animation: marquee 130s linear infinite; }
+
+/* When marquee motion is unavailable or reduced, keep the original row
+ * horizontally scrollable instead of clipping content or showing duplicates. */
+.student-marquee:not([data-animated-marquee="true"]) {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.student-marquee:not([data-animated-marquee="true"])::-webkit-scrollbar {
+  display: none;
+}
+.student-marquee:not([data-animated-marquee="true"]) li[aria-hidden="true"] {
+  display: none;
+}
+.student-marquee[data-animated-marquee="true"] {
+  overflow: hidden;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .marquee { overflow-x: auto; }
-  .marquee__track { animation: none; }
-  .marquee__dup { display: none; }
+  .student-marquee { overflow-x: auto !important; }
+  .student-marquee [data-student-track] { transform: none !important; }
+}
+
+
+/* Global interaction and layout safeguards. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 3px;
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

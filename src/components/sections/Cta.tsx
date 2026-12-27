@@ -1,34 +1,32 @@
-import { RiCheckLine, RiMapPinLine } from "@remixicon/react";
-import { Eyebrow } from "@/components/ui";
+import { RiArrowRightUpLine, RiMapPinLine, RiPhoneLine, RiWhatsappLine } from "@remixicon/react";
+import { ButtonLink } from "@/components/base/buttons/button";
 import { site } from "@/lib/site";
-import { LeadForm } from "./LeadForm";
-import { StudentsRow } from "./StudentsRow";
 
-const points = ["Free counselling session", "Demo class before you decide", "Scholarship guidance for meritorious students"];
-
-export function Cta({ options }: { options: string[] }) {
+export function Cta() {
   return (
-    <section id="counselling" aria-labelledby="cta-title" className="container-panel pb-8 pt-12">
-      <div className="relative mx-auto max-w-[1100px] px-4">
-        <p aria-hidden className="shadow-float absolute -top-1 left-[52%] z-10 hidden rounded-media border border-border-button-default bg-white px-3 py-2 text-xs text-text-primary sm:block">Is there a free demo class?</p>
-        <StudentsRow className="relative mt-6 block h-auto w-full" />
-      </div>
+    <section id="counselling" aria-labelledby="cta-title" className="container-panel pb-[clamp(48px,6vw,80px)] pt-[clamp(28px,4vw,52px)]">
       <div className="relative isolate overflow-hidden rounded-card bg-accent-600 card-pad-lg text-text-white">
-        <div aria-hidden className="absolute -right-24 -top-24 -z-10 size-[420px] rounded-full bg-text-white/5" />
-        <div aria-hidden className="absolute -bottom-32 left-1/3 -z-10 size-[360px] rounded-full bg-accent-500/30" />
-        <div className="mx-auto grid max-w-[1280px] items-center gap-10 lg:grid-cols-[1.1fr_.9fr] lg:gap-16">
+        <div className="mx-auto grid max-w-[1280px] items-center gap-6 sm:gap-8 lg:grid-cols-[1.1fr_.9fr] lg:gap-14">
           <div>
-            <Eyebrow light>Get started</Eyebrow>
-            <h2 id="cta-title" className="t-section">Your name could be on the next list.</h2>
-            <ul className="t-lead mt-6 space-y-3 text-text-white/90">
-              {points.map((p) => <li key={p} className="flex items-center gap-3"><span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full bg-white text-accent-600"><RiCheckLine className="size-4" /></span>{p}</li>)}
-            </ul>
-            <p className="t-copy mt-6 flex items-center gap-2 text-text-white/80"><RiMapPinLine aria-hidden className="size-5" />{site.locality}, {site.city}</p>
+            <h2 id="cta-title" className="t-section">Find the right programme for your preparation.</h2>
+            <p className="t-lead mt-5 max-w-xl text-text-white/85">Speak with the ACQ IAS team about course structure, batch options and the learning support available.</p>
           </div>
-          <div className="shadow-float rounded-card bg-background-primary-default card-pad text-text-primary">
-            <h3 className="t-card-title">Book free counselling</h3>
-            <p className="t-copy mb-6 mt-2 text-text-secondary">Share your details and we’ll call you back.</p>
-            <LeadForm options={options} />
+          <div className="rounded-card bg-background-primary-default card-pad text-text-primary">
+            <h3 className="t-card-title">Talk to our team</h3>
+            <p className="t-copy mt-2 text-text-secondary">Contact the academy directly for course and admission enquiries.</p>
+            <div className="mt-6 grid gap-3">
+              <ButtonLink
+                href="https://wa.me/919337918500"
+                className="w-full !bg-[#25D366] !text-white hover:!bg-[#1DA851] active:!bg-[#128C7E] focus-visible:!ring-[#128C7E]"
+                leadingIcon={RiWhatsappLine}
+              >
+                Chat on WhatsApp
+              </ButtonLink>
+              <ButtonLink href={`tel:${site.phone.replace(/\s/g, "")}`} variant="secondary" className="w-full" leadingIcon={RiPhoneLine}>Call {site.phone}</ButtonLink>
+              <a href="https://maps.google.com/?q=Quantum+Leap+Plot+No+96%2F3603+Jayadev+Vihar+Bhubaneswar+Odisha+751013" target="_blank" rel="noreferrer" className="t-copy inline-flex items-center gap-2 text-text-secondary transition-colors hover:text-text-primary">
+                 {site.address} <RiArrowRightUpLine aria-hidden className="size-5 shrink-0" />
+              </a>
+            </div>
           </div>
         </div>
       </div>

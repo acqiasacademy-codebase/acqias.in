@@ -137,7 +137,7 @@ const inputStyles = sortCx({
     "rounded-2lg",
     "bg-background-tertiary-default text-foreground-icon-tertiary",
     "ring-2 ring-inset ring-transparent",
-    "transition-[background-color,box-shadow,color] duration-[var(--input-transition-ms)] ease",
+    "transition-[background-color,border-color,color] duration-[var(--input-transition-ms)] ease",
   ].join(" "),
 
   fieldSize: {

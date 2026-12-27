@@ -1,43 +1,81 @@
 "use client";
-import { RiArrowLeftLine, RiArrowRightLine, RiPlayFill } from "@remixicon/react";
+
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { RiArrowLeftLine, RiArrowRightLine, RiPlayFill } from "@remixicon/react";
+import { ProfilePlaceholder } from "@/components/illustrations/ProfilePlaceholder";
 import { SectionHeader } from "@/components/ui";
 import type { Testimonial } from "@/types";
 
-const cardSize = "relative flex min-h-[400px] flex-[0_0_min(84vw,350px)] flex-col overflow-hidden rounded-testimonial snap-start min-[701px]:min-h-[430px] min-[701px]:flex-[0_0_clamp(300px,31vw,390px)]";
-const ctl = "grid size-[42px] place-items-center rounded-full border border-text-primary/10 bg-white text-xl text-text-primary focus-ring transition duration-200  enabled:cursor-pointer enabled:hover:[@media(hover:hover)]:-translate-y-0.5 enabled:hover:[@media(hover:hover)]:bg-text-primary enabled:hover:[@media(hover:hover)]:text-white disabled:cursor-not-allowed disabled:opacity-35 motion-reduce:transition-none min-[701px]:size-12";
+const cardBase =
+  "relative flex min-h-[400px] w-[min(84vw,350px)] shrink-0 snap-start flex-col overflow-hidden rounded-testimonial border border-separator-border sm:min-h-[400px] min-[701px]:w-[clamp(300px,31vw,390px)] min-[701px]:min-h-[430px]";
 
-function Person({ t, light }: { t: Testimonial; light?: boolean }) {
+function Person({ item, light = false }: { item: Testimonial; light?: boolean }) {
   return (
-    <div className="flex items-center gap-3">
-      <span aria-hidden className="grid size-[42px] shrink-0 place-items-center rounded-full bg-accent-100 text-[13px] font-bold text-accent-700">S</span>
-      <span>
-        <span className={`block text-sm font-bold ${light ? "text-white" : "text-text-primary"}`}>{t.studentName}</span>
-        <span className={`t-label mt-[3px] block ${light ? "text-white/75" : "text-text-secondary"}`}>{t.detail}</span>
+    <div className="flex min-w-0 items-center gap-3">
+      <span aria-hidden className={`grid size-11 shrink-0 place-items-center rounded-full text-sm font-bold ${light ? "bg-white/15 text-white" : "bg-background-secondary-default text-text-primary"}`}>
+        {item.studentName.trim().charAt(0).toUpperCase() || "S"}
+      </span>
+      <span className="min-w-0">
+        <span className={`block truncate text-sm font-bold ${light ? "text-white" : "text-text-primary"}`}>
+          {item.studentName}
+        </span>
+        <span className={`mt-0.5 block truncate text-xs ${light ? "text-white/75" : "text-text-secondary"}`}>
+          {item.detail}
+        </span>
       </span>
     </div>
   );
 }
 
-function VideoCard({ t }: { t: Testimonial }) {
+function VideoCard({ item }: { item: Testimonial }) {
   const [playing, setPlaying] = useState(false);
+
   return (
-    <li className={`${cardSize} group bg-text-primary text-white`}>
-      {playing ? (
-        <iframe className="absolute inset-0 z-20 size-full" title={`${t.studentName}`} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen
-          src={`https://www.youtube-nocookie.com/embed/${t.videoId}?autoplay=1&rel=0`} />
+    <li
+      data-story-card
+      className={`${cardBase} bg-[#263746] text-white`}
+    >
+      {playing && item.videoId ? (
+        <iframe
+          className="absolute inset-0 z-20 size-full"
+          title={`Video testimonial from ${item.studentName}`}
+          allow="autoplay; encrypted-media; picture-in-picture"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allowFullScreen
+          src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(item.videoId)}?autoplay=1&rel=0`}
+        />
       ) : (
         <>
-          <Image src={t.photoUrl} alt="" fill sizes="(min-width:701px) 390px, 84vw" className="object-cover opacity-[.78] transition-transform duration-500 group-hover:scale-[1.035] motion-reduce:transition-none" />
-          <div aria-hidden className="absolute inset-0 bg-linear-to-b from-black/[.14] to-black/[.82]" />
-          <div className="relative z-10 flex flex-1 flex-col items-start justify-between p-7">
-            <span />
-            <button type="button" onClick={() => setPlaying(true)} aria-label={`Play video testimonial: ${t.studentName}`}
-              className="m-auto grid size-[62px] cursor-pointer place-items-center self-center rounded-full bg-white text-text-primary focus-ring transition duration-200 hover:scale-[1.07] hover:bg-accent-50  motion-reduce:transition-none">
-              <RiPlayFill aria-hidden className="ml-[3px] size-6" />
-            </button>
-            <div className="w-full"><Person t={t} light /></div>
+          {item.photoUrl ? (
+            <Image src={item.photoUrl} alt="" fill sizes="(min-width: 701px) 390px, 84vw" className="object-cover opacity-65" />
+          ) : (
+            <div aria-hidden className="absolute inset-0">
+              <ProfilePlaceholder variant="student" index={1} className="h-full w-full opacity-35" />
+            </div>
+          )}
+          <div aria-hidden className="absolute inset-0 bg-[#17232e]/70" />
+          <div className="relative z-10 flex flex-1 flex-col items-center justify-between p-5 sm:p-7">
+            <div className="h-2 w-full" />
+            {item.videoId ? (
+              <button
+                type="button"
+                onClick={() => setPlaying(true)}
+                aria-label={`Play video testimonial from ${item.studentName}`}
+                className="grid size-14 place-items-center rounded-full bg-white text-text-primary outline-none focus-ring sm:size-16"
+              >
+                <RiPlayFill aria-hidden className="ml-0.5 size-6" />
+              </button>
+            ) : (
+              <div className="max-w-[220px] text-center">
+                <span aria-hidden className="mx-auto mb-4 grid size-12 place-items-center rounded-full border border-white/40 text-white"><RiPlayFill className="ml-0.5 size-5" /></span>
+                <p className="text-base font-semibold text-white">Video testimonial</p>
+                <p className="mt-1 text-xs leading-relaxed text-white/75">Add an approved student video before launch.</p>
+              </div>
+            )}
+            <div className="w-full">
+              <Person item={item} light />
+            </div>
           </div>
         </>
       )}
@@ -45,40 +83,122 @@ function VideoCard({ t }: { t: Testimonial }) {
   );
 }
 
-export function Stories({ items }: { items: Testimonial[] }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [end, setEnd] = useState({ start: true, last: false });
-  const update = () => {
-    const el = ref.current;
-    if (el) setEnd({ start: el.scrollLeft <= 2, last: el.scrollLeft + el.clientWidth >= el.scrollWidth - 2 });
-  };
-  const scroll = (d: number) => {
-    const el = ref.current;
-    if (!el) return;
-    el.scrollBy({ left: d * ((el.querySelector("li")?.offsetWidth ?? 390) + 18), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  };
-  let n = 0;
+function QuoteCard({ item, index }: { item: Testimonial; index: number }) {
   return (
-    <section id="stories" aria-labelledby="stories-title" className="overflow-hidden px-4 pb-20 pt-10 min-[701px]:pb-[clamp(76px,9vw,120px)] min-[701px]:pt-[clamp(40px,5vw,72px)]">
-      <div className="mx-auto w-[min(1280px,100%)]">
-        <SectionHeader titleId="stories-title" eyebrow="Success stories" title="Stories worth sharing" intro="Hear from learners about their preparation and the support they received." action={<div className="flex gap-2.5 pb-1">
-            <button type="button" className={ctl} aria-label="Previous stories" disabled={end.start} onClick={() => scroll(-1)}><RiArrowLeftLine aria-hidden className="size-5" /></button>
-            <button type="button" className={ctl} aria-label="Next stories" disabled={end.last} onClick={() => scroll(1)}><RiArrowRightLine aria-hidden className="size-5" /></button>
-          </div>} />
-        <div className="-mr-4 overflow-hidden min-[1312px]:mr-[calc((1280px-100vw)/2)]">
-          <div ref={ref} onScroll={update} role="region" aria-label="Student stories" tabIndex={0}
-            className="snap-x snap-mandatory overflow-x-auto pb-3 [scrollbar-width:none] focus-ring focus-visible:rounded-[22px] motion-safe:scroll-smooth [&::-webkit-scrollbar]:hidden">
-            <ul className="flex w-max gap-[18px]">
-              {items.map((t) => t.videoId ? <VideoCard key={t.id} t={t} /> : (
-                <li key={t.id} className={`${cardSize} shadow-float border border-text-primary/[.06] p-[25px] min-[701px]:p-[30px] ${n++ % 2 === 1 ? "bg-accent-50" : "bg-white"}`}>
-                  <span aria-hidden className="text-[44px] font-semibold leading-[.8] text-spark">“</span>
-                  <blockquote className="t-quote mt-[34px] text-text-primary">{t.text}</blockquote>
-                  <div className="mt-auto pt-[34px]"><Person t={t} /></div>
-                </li>
-              ))}
-            </ul>
-          </div>
+    <li
+      data-story-card
+      className={`${cardBase} ${index % 2 === 0 ? "bg-white" : "bg-background-secondary-default"} p-[25px] min-[701px]:p-[30px]`}
+    >
+      <span aria-hidden className="text-[44px] font-semibold leading-[0.8] text-accent-600">“</span>
+      <p className="mt-7 text-xs font-medium text-text-secondary">Placeholder testimonial</p>
+      <blockquote className="mt-3 text-[20px] font-medium leading-[1.4] tracking-[-0.025em] text-text-primary sm:text-[23px]">
+        {item.text || "Add the student's approved feedback here."}
+      </blockquote>
+      <div className="mt-auto pt-8">
+        <Person item={item} />
+      </div>
+    </li>
+  );
+}
+
+export function Stories({ items }: { items: Testimonial[] }) {
+  const railRef = useRef<HTMLUListElement>(null);
+  const [edge, setEdge] = useState({ start: true, end: false });
+
+  const updateEdges = useCallback(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+    const maxScroll = rail.scrollWidth - rail.clientWidth;
+    setEdge({ start: rail.scrollLeft <= 2, end: maxScroll <= 2 || rail.scrollLeft >= maxScroll - 2 });
+  }, []);
+
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+    updateEdges();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(updateEdges);
+    observer?.observe(rail);
+    window.addEventListener("resize", updateEdges, { passive: true });
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", updateEdges);
+    };
+  }, [updateEdges, items.length]);
+
+  const scroll = (direction: number) => {
+    const rail = railRef.current;
+    if (!rail) return;
+    const firstCard = rail.querySelector<HTMLElement>("li[data-story-card]");
+    const gap = Number.parseFloat(window.getComputedStyle(rail).columnGap) || 18;
+    const amount = (firstCard?.getBoundingClientRect().width ?? 350) + gap;
+    rail.scrollBy({
+      left: direction * amount,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+  };
+
+  if (!items.length) return null;
+
+  return (
+    <section id="stories" aria-labelledby="stories-title" className="overflow-hidden pb-20 pt-10 min-[701px]:pb-[clamp(76px,9vw,120px)] min-[701px]:pt-[clamp(40px,5vw,72px)]">
+      <div className="container-content">
+        <SectionHeader
+          titleId="stories-title"
+          title="Stories worth sharing"
+          intro="Student experiences and reflections from their OCS preparation journey."
+          action={
+            <div className="flex shrink-0 gap-2 pb-1">
+              <button
+                type="button"
+                aria-label="Previous testimonials"
+                disabled={edge.start}
+                onClick={() => scroll(-1)}
+                className="grid size-10 place-items-center rounded-full border border-separator-border bg-white text-text-primary outline-none focus-ring disabled:cursor-not-allowed disabled:opacity-35 sm:size-12"
+              >
+                <RiArrowLeftLine aria-hidden className="size-5" />
+              </button>
+              <button
+                type="button"
+                aria-label="Next testimonials"
+                disabled={edge.end}
+                onClick={() => scroll(1)}
+                className="grid size-10 place-items-center rounded-full border border-separator-border bg-white text-text-primary outline-none focus-ring disabled:cursor-not-allowed disabled:opacity-35 sm:size-12"
+              >
+                <RiArrowRightLine aria-hidden className="size-5" />
+              </button>
+            </div>
+          }
+        />
+      </div>
+
+      <div className="container-content mt-7 overflow-hidden sm:mt-9">
+        <div className="relative">
+          <ul
+            ref={railRef}
+            onScroll={updateEdges}
+            aria-label="Student testimonials"
+            aria-roledescription="carousel"
+            tabIndex={0}
+            className="flex w-full min-w-0 snap-x snap-mandatory gap-[18px] overflow-x-auto pb-3 [scrollbar-width:none] focus-ring focus-visible:rounded-[22px] motion-safe:scroll-smooth [&::-webkit-scrollbar]:hidden"
+          >
+            {items.map((item, index) => (
+              item.videoId || item.kind === "video" ? (
+                <VideoCard key={item.id} item={item} />
+              ) : (
+                <QuoteCard key={item.id} item={item} index={index} />
+              )
+            ))}
+          </ul>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-[#f5f5f3] to-transparent sm:w-12"
+          />
         </div>
+      </div>
+      <div className="container-content mt-3">
+        <p className="text-xs text-text-secondary">
+          Testimonials and video profiles shown here are placeholders until approved student stories are supplied.
+        </p>
       </div>
     </section>
   );

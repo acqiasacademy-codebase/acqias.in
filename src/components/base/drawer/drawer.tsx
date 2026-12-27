@@ -60,8 +60,8 @@ const styles = sortCx({
     "motion-reduce:data-[entering]:opacity-0 motion-reduce:data-[exiting]:opacity-0",
   ].join(" "),
   dialog: "flex-1",
-  // Each panel starts 24px past its edge (the 12px inset plus its shadow),
-  // so no sliver of it shows before it moves. Literal per edge and direction
+  // Each panel starts 24px past its edge to create a consistent inset as it
+  // enters. Literal per edge and direction
   // so Tailwind can see every class.
   placement: {
     end: {

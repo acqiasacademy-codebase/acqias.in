@@ -1,46 +1,91 @@
-import { RiEyeLine, RiHeartLine, RiShieldCheckLine, RiStackLine } from "@remixicon/react";
 import Image from "next/image";
 import { Reveal, Section, cardClass } from "@/components/ui";
+import { AcademyIllustration } from "@/components/illustrations/AcademyIllustration";
 
-const img = (id: string, w: number) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=85`;
-const stats = [["1200 hrs", "Detailed course plan"], ["P2I", "Prelims, Mains and Interview guidance"]];
 const values = ["Integrity", "Honesty", "Morality", "Transparency"];
 
 export function About() {
   return (
-    <Section id="about" eyebrow="About us" title="About ACQ IAS Academy"
-      intro="Need-based guidance for UPSC and OPSC civil services examinations, from experienced faculty and senior administrators, offline and online.">
-      <Reveal className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
-        <div data-reveal className="flex flex-col gap-5 md:col-span-2 lg:col-span-1">
-          <div className="relative min-h-[300px] flex-1 overflow-hidden rounded-card bg-background-secondary-default md:min-h-[360px]">
-            <Image src={img("photo-1509062522246-3755977927d7", 1400)} alt="Students learning together in a classroom" fill sizes="(min-width:1024px) 45vw, 100vw" className="object-cover" />
-            <div className="shadow-float absolute right-[18px] top-[18px] flex items-center gap-3 rounded-media bg-white/95 px-4 py-3 backdrop-blur-md">
-              <span aria-hidden className="grid size-9 place-items-center rounded-full bg-accent-600 text-text-white"><RiStackLine className="size-5" /></span>
-              <span><span className="t-label block text-text-secondary">All courses</span><span className="t-copy block font-semibold text-text-primary">Offline · Online · Hybrid</span></span>
-            </div>
-            <p className="t-label absolute inset-x-[18px] bottom-[18px] w-fit max-w-[calc(100%-36px)] rounded-chip border border-white/50 bg-white/90 px-[14px] py-[10px] font-semibold text-text-primary backdrop-blur-md">Always Committed To Quality</p>
+    <Section
+      id="about"
+      title="About ACQ IAS Academy"
+      intro="ACQ IAS Academy provides need-based guidance for the OCS examination, with experienced faculty and support through Prelims, Mains and Interview."
+    >
+      <Reveal className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-12 lg:gap-5">
+        <article
+          data-reveal
+          className="relative isolate flex min-h-[280px] items-start overflow-hidden rounded-card border border-border-button-default bg-background-secondary-default p-5 sm:min-h-[320px] sm:p-7 lg:col-span-7 lg:min-h-[360px] lg:p-8"
+        >
+          <div className="relative z-10 max-w-[380px]">
+            <h3 className="t-card-title text-text-primary">Guidance shaped around the OCS journey.</h3>
+            <p className="t-copy mt-3 max-w-[350px] text-text-secondary sm:mt-4">
+              From Prelims to Mains and Interview, students receive structured teaching and need-based guidance in offline, online and hybrid modes.
+            </p>
+            <p className="mt-5 max-w-[340px] border-l-2 border-neutral-500 pl-4 text-sm font-semibold leading-6 text-text-primary sm:mt-6">
+              Experienced faculty, senior administrators and academicians support the learning process.
+            </p>
           </div>
-          <dl className="grid grid-cols-2 gap-5 rounded-card bg-accent-600 p-6 text-text-white">
-            {stats.map(([n, l]) => (
-              <div key={l} className="flex flex-col-reverse gap-2"><dt className="t-label text-text-white/80">{l}</dt><dd className="t-stat text-spark-on-dark tabular-nums">{n}</dd></div>
-            ))}
-          </dl>
-        </div>
-        <article data-reveal className={`${cardClass} shadow-float card-pad flex flex-col`}>
-          <span aria-hidden className="grid size-11 place-items-center rounded-full bg-accent-50 text-accent-600"><RiEyeLine className="size-5" /></span>
-          <h3 className="t-card-title mt-6 text-text-primary">Our vision</h3>
-          <p className="t-copy mt-3 text-text-secondary">To write real success stories for our students, with care and attention. Our performance is our spokesperson.</p>
-          <h3 className="t-card-title mt-8 text-text-primary">Our mission</h3>
-          <p className="t-copy mt-3 text-text-secondary">To find the hidden gems destined for civil services, and equip them to be true catalysts of transformation.</p>
+          <AcademyIllustration className="pointer-events-none absolute bottom-0 right-0 hidden w-[32%] max-w-[260px] opacity-95 lg:block" />
         </article>
-        <article data-reveal className={`${cardClass} card-pad flex flex-col bg-accent-50`}>
-          <span aria-hidden className="grid size-11 place-items-center rounded-full bg-accent-600 text-text-white"><RiShieldCheckLine className="size-5" /></span>
-          <h3 className="t-card-title mt-6 text-text-primary">Our values</h3>
-          <ul className="mt-4 grid gap-3">
-            {values.map((v) => (
-              <li key={v} className="t-copy flex items-center gap-3 rounded-media bg-background-primary-default px-4 py-3 font-semibold text-text-primary"><RiHeartLine aria-hidden className="size-4 shrink-0 text-accent-600" />{v}</li>
+
+        <article
+          data-reveal
+          className="relative min-h-[260px] overflow-hidden rounded-card border border-border-button-default bg-background-secondary-default sm:min-h-[320px] lg:col-span-5 lg:min-h-[360px]"
+        >
+          <Image
+            src="https://acqias.com/public/assets/eguru/images/profile/acq_building.webp"
+            alt="ACQ IAS Academy building in Jayadev Vihar, Bhubaneswar"
+            fill
+            sizes="(min-width: 1024px) 40vw, 100vw"
+            className="object-cover"
+          />
+          <div className="absolute inset-x-0 bottom-0 bg-black/60 px-5 py-4 text-white sm:px-6 sm:py-5">
+            <p className="text-sm font-semibold">Jayadev Vihar, Bhubaneswar</p>
+            <p className="mt-1 text-xs text-white/85">Accessible location and modern infrastructure</p>
+          </div>
+        </article>
+
+        <article
+          data-reveal
+          className="flex min-h-[185px] flex-col justify-between rounded-card border border-border-button-default bg-background-secondary-default p-5 sm:min-h-[210px] sm:p-7 lg:col-span-5 lg:p-8"
+        >
+          <h3 className="t-card-title text-text-primary">A clear, structured plan.</h3>
+          <div className="grid grid-cols-2 gap-4 min-[420px]:gap-6">
+            <div>
+              <p className="t-stat text-text-primary">1,200</p>
+              <p className="mt-2 max-w-[170px] text-sm leading-5 text-text-secondary">Hours in the OCS fundamental course</p>
+            </div>
+            <div>
+              <p className="t-stat text-text-primary">P2I</p>
+              <p className="mt-2 max-w-[170px] text-sm leading-5 text-text-secondary">Prelims, Mains and Interview guidance</p>
+            </div>
+          </div>
+        </article>
+
+        <article
+          data-reveal
+          className={`${cardClass} flex min-h-[240px] flex-col justify-between p-5 sm:min-h-[230px] sm:p-7 lg:col-span-7 lg:p-8`}
+        >
+          <div className="grid gap-6 lg:grid-cols-2 lg:gap-7">
+            <div>
+              <h3 className="text-lg font-semibold tracking-tight text-text-primary">Our vision</h3>
+              <p className="t-copy mt-3 text-text-secondary">
+                To nurture real student success stories with care and attention, guided by punctuality, integrity and quality.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold tracking-tight text-text-primary">Our mission</h3>
+              <p className="t-copy mt-3 text-text-secondary">
+                To identify potential, strengthen intellectual and emotional capabilities, build contemporary understanding and support continuous learning for the OCS examination.
+              </p>
+            </div>
+          </div>
+          <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-separator-border pt-4 sm:mt-7 sm:flex sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-2 sm:pt-5">
+            <span className="t-label col-span-2 font-semibold uppercase tracking-[0.1em] text-text-secondary sm:col-span-1">Core values</span>
+            {values.map((value) => (
+              <span key={value} className="text-sm font-medium text-text-primary">{value}</span>
             ))}
-          </ul>
+          </div>
         </article>
       </Reveal>
     </Section>

@@ -54,7 +54,7 @@ const styles = sortCx({
     contained: "rounded-[23px] bg-background-primary-default dark:bg-background-secondary-default",
     // Modal's ground rather than the card surface: in dark mode the inputs
     // and switch tracks a settings group holds keep an edge against it.
-    separated: "rounded-2xl border border-border-button-default bg-background-full shadow-xs",
+    separated: "rounded-2xl border border-border-button-default bg-background-full",
   },
   trigger: {
     divided: "rounded-lg py-4",

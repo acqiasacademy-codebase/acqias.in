@@ -88,7 +88,7 @@ const styles = sortCx({
     "flex min-h-0 flex-col gap-2 overflow-clip py-4 outline-none",
     // Settings Modal's surface: page white in light mode, and in dark mode a
     // ground darker than the inputs and menus it holds, so they keep an edge.
-    "rounded-3xl border border-separator-border bg-background-full shadow-xs",
+    "rounded-3xl border border-separator-border bg-background-full",
   ].join(" "),
   size: {
     sm: "max-w-[400px]",

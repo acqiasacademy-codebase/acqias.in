@@ -2,7 +2,10 @@ export const site = {
   name: "ACQ IAS Academy",
   tagline: "Always Committed To Quality",
   city: "Bhubaneswar",
-  locality: "Jayadev Vihar",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  description: "UPSC and OPSC civil services coaching in Bhubaneswar: Prelims, Mains and Interview guidance in offline, online and hybrid modes.",
+  address: "Quantum Leap, Plot No. 96/3603, Jayadev Vihar, Bhubaneswar, Odisha 751013, India",
+  phone: "+91 93379 18500",
+  phoneSecondary: "+91 674 295 4636",
+  email: "iasacq@gmail.com",
+  url: (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://acqias.in").replace(/\/+$/, ""),
+  description: "OCS (Odisha Civil Services) examination coaching in Bhubaneswar, Odisha, with Prelims, Mains and Interview guidance in offline, online and hybrid modes.",
 };

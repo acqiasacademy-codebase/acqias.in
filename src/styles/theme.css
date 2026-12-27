@@ -23,14 +23,11 @@
   --color-blue-400:    #3392ff;
 
   /* ----- Accent ramp ---------------------------------------------------------
-   * The CTA hue. Interactive/selection surfaces (primary button gradient,
-   * ghost + link buttons, checkbox, radio, switch, slider, tabs, sidebar
-   * selected, focus ring, date-range selection) reference accent-* instead of
-   * a raw hue, so the whole system re-tints by overriding these eleven
-   * variables at runtime (see components/application/theme/accent.ts) or in
-   * a customer project after importing this file. Defaults to the blue
-   * primitives above. Content/data blues (charts, status chips, calendar
-   * events, info notifications) deliberately keep referencing blue-*.
+   * The shared UI theme's CTA hue. Interactive components reference accent-*
+   * instead of a raw hue, so a consuming project can retint them by overriding
+   * these variables. The ACQ IAS brand layer below restricts blue to primary
+   * actions, selected icon details and illustrations, and neutralises focus
+   * rings for a quieter page-wide palette. Data/chart colours remain separate.
    * --------------------------------------------------------------------------*/
   --color-accent-50:  var(--color-blue-50);
   --color-accent-100: var(--color-blue-100);
@@ -68,67 +65,7 @@
   --radius-2-5xl: 20px;
   --radius-notification-card: 10px;
 
-  /* ----- Shadows -------------------------------------------------------------
-   * 2xs, xs, 2xl and the inner shadows already match Tailwind v4. Sizes sm, md,
-   * lg, xl follow the Figma 6%/10% recipe (slightly softer than Tailwind v4's
-   * 10%/10% default).
-   * --------------------------------------------------------------------------*/
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.06), 0 1px 3px 0 rgb(0 0 0 / 0.10);
-  --shadow-md: 0 2px 4px -1px rgb(0 0 0 / 0.06), 0 4px 6px -1px rgb(0 0 0 / 0.10);
-  --shadow-lg: 0 4px 6px -2px rgb(0 0 0 / 0.05), 0 10px 15px -3px rgb(0 0 0 / 0.10);
-  --shadow-xl: 0 10px 10px -5px rgb(0 0 0 / 0.04), 0 20px 25px -5px rgb(0 0 0 / 0.10);
 
-  /* Figma effect style "Background/Sidebar Elevation" — copied 1:1:
-   *   DROP_SHADOW #00000005 offset(0,1) radius 0  spread 0  → 0 1px 0px  0 / 0.0196
-   *   DROP_SHADOW #0000000F offset(0,1) radius 12 spread 0  → 0 1px 12px 0 / 0.0588
-   *   DROP_SHADOW #00000052 offset(0,0) radius 1  spread 0  → 0 0   1px  0 / 0.3216
-   * (alpha = hex byte / 255: 05→0.0196, 0F→0.0588, 52→0.3216). */
-  --shadow-sidebar:
-    0 1px 0 0 rgb(0 0 0 / 0.0196),
-    0 1px 12px 0 rgb(0 0 0 / 0.0588),
-    0 0 1px 0 rgb(0 0 0 / 0.3216);
-
-  /* Figma effect style "Sidebar selected" — copied 1:1:
-   *   DROP_SHADOW  color/blue/500 offset(0,0) radius 0 spread 1 → 0 0 0 1px blue-500
-   *   INNER_SHADOW #FFFFFF40       offset(0,1) radius 0 spread 0 → inset 0 1px 0 0 / 0.251
-   * (#FFFFFF40 alpha = 0x40/255 = 0.251). */
-  --shadow-nav-selected:
-    0 0 0 1px var(--color-accent-500),
-    inset 0 1px 0 0 rgb(255 255 255 / 0.251);
-
-  /* Checkbox checked/indeterminate surface (from the Figma Checkbox component):
-   * inner top highlight + 1px inner blue edge over the primary gradient. */
-  --shadow-checkbox-selected:
-    inset 0 2px 0 0 rgb(255 255 255 / 0.25),
-    inset 0 0 0 1px var(--color-accent-500);
-
-  /* 1px contact shadow used on white cards/dropdown triggers sitting on the
-   * secondary background (Figma drop shadow 0 1 1 5%). */
-  --shadow-card: 0 1px 1px 0 rgb(0 0 0 / 0.05);
-
-  /* Floating menu/dropdown panel (Figma → sidebar profile menu node 3823:3699):
-   *   DROP_SHADOW #0000000A offset(0,1) radius 1 → 0 1px 1px 0 / 0.04
-   *   DROP_SHADOW #00000005 offset(0,4) radius 4 → 0 4px 4px 0 / 0.02 */
-  --shadow-dropdown:
-    0 1px 1px 0 rgb(0 0 0 / 0.04),
-    0 4px 4px 0 rgb(0 0 0 / 0.02);
-
-  /* Floating template waitlist (Figma node 4117:32737). This extends the
-   * sidebar elevation recipe with the two broad ambient layers used by the
-   * signup surface. */
-  --shadow-waitlist:
-    0 0 6px 0 rgb(0 0 0 / 0.06),
-    0 0 64px 0 rgb(0 0 0 / 0.16),
-    0 0 1px 0 rgb(0 0 0 / 0.32),
-    0 1px 12px 0 rgb(0 0 0 / 0.06),
-    0 1px 0 0 rgb(0 0 0 / 0.02);
-
-  /* Inner shadows (Figma names inner-shadow/*; Tailwind utility prefix is
-   * inset-shadow-*).
-   */
-  --inset-shadow-2xs: inset 0 1px 0 0 rgb(0 0 0 / 0.05);
-  --inset-shadow-xs:  inset 0 1px 1px 0 rgb(0 0 0 / 0.05);
-  --inset-shadow-sm:  inset 0 2px 4px 0 rgb(0 0 0 / 0.05);
 }
 
 /* ---------------------------------------------------------------------------
@@ -154,9 +91,8 @@
  *   border/button/hover              → --color-border-button-hover
  *   border/button/active             → --color-border-button-active
  *
- * Button gradients (linear, 180°, light stop → dark stop) sourced from the
- * blue/red primitives that each Button/{type}/{state} style references in
- * Figma. Direction inferred — confirm visually against Figma.
+ * Danger-button gradients remain available to the shared UI primitives;
+ * primary actions use a solid ACQ brand-blue fill in this project.
  * --------------------------------------------------------------------------- */
 :root {
   /* Foreground (icons + on-fill content) */
@@ -416,12 +352,7 @@
   --color-chart-agents-bar:        var(--color-purple-300);
   --color-chart-agents-bar-active: var(--color-purple-400);
 
-  /* Button gradients */
-  --gradient-button-primary-default:  linear-gradient(180deg, var(--color-accent-500)    0%, var(--color-accent-600)    100%);
-  --gradient-button-primary-hover:    linear-gradient(180deg, var(--color-accent-400)    0%, var(--color-accent-500)    100%);
-  --gradient-button-primary-active:   linear-gradient(180deg, var(--color-accent-600)    0%, var(--color-accent-700)    100%);
-  --gradient-button-primary-disabled: linear-gradient(180deg, var(--color-neutral-200) 0%, var(--color-neutral-300) 100%);
-
+  /* Danger-button gradients retained for the shared UI primitives. */
   --gradient-button-danger-default:   linear-gradient(180deg, var(--color-red-500) 0%, var(--color-red-600) 100%);
   --gradient-button-danger-hover:     linear-gradient(180deg, var(--color-red-400) 0%, var(--color-red-500) 100%);
   --gradient-button-danger-active:    linear-gradient(180deg, var(--color-red-600) 0%, var(--color-red-700) 100%);
@@ -445,7 +376,6 @@
   /* The comparison table's row rules. */
   --color-map-panel-rule:         var(--color-neutral-200);
   /* The composer floating over the full map: the composer's own faint lift in light. */
-  --shadow-map-composer:          0 1px 0.5px rgb(0 0 0 / 0.02), 0 4px 2px rgb(0 0 0 / 0.02);
   /* The cinema seat plan: armchair seats and a lit screen. */
   --color-map-seat-free:          var(--color-white);
   --color-map-seat-taken:         var(--color-neutral-300);
@@ -554,31 +484,6 @@
   --color-docs-code-background:                  var(--color-background-full);
   --color-docs-install-rail:                     color-mix(in srgb, var(--color-neutral-800) 60%, transparent);
 
-  /* Dark surfaces absorb low-alpha shadows more readily than white ones.
-   * Preserve the light-mode geometry and raise only the black alpha: tighter
-   * contact shadows stay crisp, while higher elevations receive a restrained
-   * ambient layer without introducing a grey glow. */
-  --shadow-2xs: 0 1px rgb(0 0 0 / 0.16);
-  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.18);
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.12), 0 1px 3px 0 rgb(0 0 0 / 0.16);
-  --shadow-md: 0 2px 4px -1px rgb(0 0 0 / 0.12), 0 4px 6px -1px rgb(0 0 0 / 0.18);
-  --shadow-lg: 0 4px 6px -2px rgb(0 0 0 / 0.10), 0 10px 15px -3px rgb(0 0 0 / 0.18);
-  --shadow-xl: 0 10px 10px -5px rgb(0 0 0 / 0.08), 0 20px 25px -5px rgb(0 0 0 / 0.20);
-  --shadow-card: 0 1px 1px 0 rgb(0 0 0 / 0.14);
-  --shadow-dropdown:
-    0 1px 1px 0 rgb(0 0 0 / 0.14),
-    0 4px 4px 0 rgb(0 0 0 / 0.10);
-  --shadow-sidebar:
-    0 1px 0 0 rgb(0 0 0 / 0.10),
-    0 1px 12px 0 rgb(0 0 0 / 0.16),
-    0 0 1px 0 rgb(0 0 0 / 0.42);
-  --shadow-waitlist:
-    0 0 6px 0 rgb(0 0 0 / 0.12),
-    0 0 64px 0 rgb(0 0 0 / 0.22),
-    0 0 1px 0 rgb(0 0 0 / 0.42),
-    0 1px 12px 0 rgb(0 0 0 / 0.14),
-    0 1px 0 0 rgb(0 0 0 / 0.08);
-
   /* Badges */
   --color-badge-neutral-background: var(--color-neutral-800);
   --color-team-menu-count-background: var(--color-neutral-700);
@@ -656,12 +561,6 @@
   --color-calendar-event-emerald-title:      var(--color-emerald-300);
   --color-calendar-event-emerald-time:       var(--color-emerald-300);
 
-  /* Disabled primary CTA: dark, low-emphasis fill with readable muted text. */
-  --gradient-button-primary-disabled: linear-gradient(
-    180deg,
-    var(--color-neutral-700) 0%,
-    var(--color-neutral-800) 100%
-  );
   --gradient-button-danger-disabled: linear-gradient(
     180deg,
     var(--color-red-900) 0%,
@@ -691,8 +590,6 @@
   --color-map-panel-border:       color-mix(in srgb, var(--color-white) 8%, transparent);
   --color-map-panel-border-hover: color-mix(in srgb, var(--color-white) 16%, transparent);
   --color-map-panel-rule:         color-mix(in srgb, var(--color-white) 5%, transparent);
-  /* In dark, a real shadow, so the composer lifts off the night map. */
-  --shadow-map-composer:          0 1px 2px rgb(0 0 0 / 0.32), 0 8px 24px -2px rgb(0 0 0 / 0.48), 0 24px 56px -8px rgb(0 0 0 / 0.4);
   --color-map-seat-free:          var(--color-neutral-500);
   --color-map-seat-taken:         var(--color-neutral-800);
   --color-map-seat-taken-sheen:   color-mix(in srgb, var(--color-white) 8%, transparent);
@@ -969,7 +866,6 @@
   transition:
     background-color var(--button-transition-ms) ease,
     border-color var(--button-transition-ms) ease,
-    box-shadow var(--button-transition-ms) ease,
     color var(--button-transition-ms) ease,
     transform 420ms cubic-bezier(0.4, 0, 0.2, 1);
 
@@ -990,37 +886,18 @@
 }
 
 @utility bg-button-primary {
-  position: relative;
-  isolation: isolate;
-  background-image: var(--gradient-button-primary-default);
+  background-color: var(--color-accent-600);
+  transition: background-color var(--button-transition-ms) ease;
 
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    border-radius: inherit;
-    background-image: var(--gradient-button-primary-hover);
-    opacity: 0;
-    transition: opacity var(--button-transition-ms) ease;
-  }
-  &:hover:not(:disabled):not([aria-disabled="true"])::before {
-    opacity: 1;
+  &:hover:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--color-accent-500);
   }
   &:active:not(:disabled):not([aria-disabled="true"]) {
-    background-image: var(--gradient-button-primary-active);
-  }
-  &:active:not(:disabled):not([aria-disabled="true"])::before {
-    opacity: 0;
+    background-color: var(--color-accent-700);
   }
   &:disabled,
   &[aria-disabled="true"] {
-    background-image: var(--gradient-button-primary-disabled);
-  }
-  &:disabled::before,
-  &[aria-disabled="true"]::before {
-    display: none;
+    background-color: var(--color-neutral-200);
   }
 }
 

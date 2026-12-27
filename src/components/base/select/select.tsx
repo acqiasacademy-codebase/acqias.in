@@ -35,13 +35,13 @@ import { useDismissOnOutsidePress, useTriggerToggle } from "@/utils/use-dismiss-
  * node 3731:3208, table status dropdown node 3731:3264).
  *
  * Select with a button trigger styled 1:1 with Figma:
- *   trigger  bg color/white, 1px border/button/default, shadow/xs,
+ *   trigger  bg color/white, 1px border/button/default,
  *            px 10 py 8, radius/2lg (10px), gap 6,
  *            Body 1/Medium text color/neutral/950,
  *            16px chevron (custom stroke glyph) in text/secondary
  *
  * The open popover/listbox shares the BoardUI menu recipe with Dropdown
- * (surface, shadow/dropdown, 150ms fade/scale/blur motion, row hover and
+ * (surface, 150ms fade/scale/blur motion, row hover and
  * selected surface) in one of two densities:
  *   compact      (default) BoardUI's compact dropdown, as the canvas editor's
  *                menus wear it: a 14px panel at 4px padding over px-2 py-1.5
@@ -134,12 +134,12 @@ export function Select<T extends object>({
             ref={triggerRef}
             className={cx(
               "flex w-full cursor-pointer items-center justify-between rounded-2lg",
-              "border border-border-button-default bg-background-primary-default shadow-xs",
+              "border border-border-button-default bg-background-primary-default",
               "text-text-primary",
-              "transition-[background-color,border-color,box-shadow,padding,font-size] duration-200 ease",
+              "transition-[background-color,border-color,padding,font-size] duration-200 ease",
               "hover:bg-background-primary-hover hover:border-border-button-hover",
               "outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-border-focus-ring",
-              "disabled:cursor-not-allowed disabled:bg-background-primary-disabled disabled:text-text-tertiary disabled:shadow-none",
+              "disabled:cursor-not-allowed disabled:bg-background-primary-disabled disabled:text-text-tertiary",
               size === "sm"
                 ? "gap-1 px-[7px] py-1 text-body-2-medium"
                 : "gap-1.5 px-2.5 py-2 text-body-medium",

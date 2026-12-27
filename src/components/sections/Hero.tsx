@@ -1,22 +1,39 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { animate, stagger } from "animejs";
 import Image from "next/image";
-import { ButtonLink } from "@/components/base/buttons/button";
 
 export function Hero() {
+  const rootRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const targets = Array.from(root.querySelectorAll<HTMLElement>("[data-hero-intro]"));
+    const animation = animate(targets, {
+      opacity: [0, 1],
+      y: [16, 0],
+      delay: stagger(95),
+      duration: 620,
+      ease: "out(3)",
+    });
+
+    return () => animation.revert();
+  }, []);
+
   return (
-    <section aria-labelledby="hero-title" className="container-panel pb-4 pt-4">
-      <div className="relative isolate flex min-h-[560px] items-end overflow-hidden rounded-card bg-text-primary text-text-white md:min-h-[clamp(560px,calc(100svh-110px),740px)]">
-        <Image src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1600&q=80" alt="" fill priority sizes="100vw" className="-z-20 object-cover" />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-text-primary/80 via-text-primary/45 to-transparent" />
-        <div className="grid w-full items-end gap-8 px-(--pad-lg) pb-(--pad-lg) pt-28 md:grid-cols-[1fr_auto] md:pt-36">
+    <section ref={rootRef} aria-labelledby="hero-title" className="container-panel pb-3 pt-3 sm:pb-4 sm:pt-4">
+      <div className="relative isolate flex min-h-[520px] items-end overflow-hidden rounded-card bg-text-primary text-text-white sm:min-h-[560px] lg:min-h-[clamp(560px,calc(100svh-110px),740px)]">
+        <Image src="https://acqias.com/public/assets/eguru/images/profile/acq_building.webp" alt="" fill priority sizes="100vw" className="-z-20 object-cover" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-text-primary/65" />
+        <div className="grid w-full items-end gap-7 px-5 pb-8 pt-24 sm:gap-8 sm:px-8 sm:pb-10 sm:pt-32 lg:grid-cols-[minmax(0,1fr)_auto] lg:px-14 lg:pb-14 lg:pt-36">
           <div>
-            <h1 id="hero-title" className="max-w-3xl t-hero leading-[1.15]!">Their names are on the list. Yours is next.</h1>
-            <p className="mt-6 max-w-[520px] t-hero-lead text-text-white/90">
-              UPSC and OPSC coaching with Prelims, Mains and Interview guidance, in offline, online and hybrid modes.
+            <h1 data-hero-intro id="hero-title" className="max-w-3xl t-hero leading-[1.15]!">Prepare with clarity. Progress with purpose.</h1>
+            <p data-hero-intro className="mt-5 max-w-[520px] t-hero-lead text-text-white/90 sm:mt-6">
+              Focused OCS preparation with experienced faculty, regular practice and guidance for Prelims, Mains and Interview.
             </p>
-          </div>
-          <div className="flex flex-col gap-4 md:items-end">
-            <p className="flex items-baseline gap-2"><span className="t-stat">1200 hrs</span><span className="t-copy text-text-white/80">Detailed course plan</span></p>
-            <ButtonLink href="#counselling" variant="secondary" size="medium">Book Free Counselling</ButtonLink>
           </div>
         </div>
       </div>
