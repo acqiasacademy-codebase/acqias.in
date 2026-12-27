@@ -1,65 +1,80 @@
 
 import Image from "next/image";
 import {
-  FaInstagram,
+  FaArrowUp,
   FaFacebookF,
-  FaYoutube,
+  FaInstagram,
   FaLinkedinIn,
+  FaYoutube,
 } from "react-icons/fa6";
 
 import logo from "@/assets/logo.png";
 import rathYatraArtwork from "@/assets/footer-rath-yatra.webp";
 import { site } from "@/lib/site";
 
-// Replace these empty URLs with official social profile links.
+const exploreLinks = [
+  { label: "About", href: "#about" },
+  { label: "Courses", href: "#courses" },
+  { label: "Faculty", href: "#faculty" },
+  { label: "Success stories", href: "#success-stories" },
+  { label: "FAQ", href: "#faq" },
+];
+
 const socialProfiles = [
   {
     label: "Instagram",
-    href: "",
+    href: "https://www.instagram.com/iasacq/",
     Icon: FaInstagram,
-    color: "#E4405F",
+    color: "text-[#E4405F]",
   },
   {
     label: "Facebook",
-    href: "",
+    href: "https://www.facebook.com/ACQ-IAS-111583741860835",
     Icon: FaFacebookF,
-    color: "#0866FF",
+    color: "text-[#1877F2]",
   },
   {
     label: "YouTube",
-    href: "",
+    href: "https://www.youtube.com/@acqiasacademy",
     Icon: FaYoutube,
-    color: "#FF0000",
+    color: "text-[#FF0000]",
   },
   {
     label: "LinkedIn",
-    href: "",
+    href: "https://www.linkedin.com/in/acqias",
     Icon: FaLinkedinIn,
-    color: "#0A66C2",
+    color: "text-[#0A66C2]",
   },
-];
+].filter((profile) => profile.href);
 
-const contactNumbers = [site.phone, site.phoneSecondary];
+const phoneNumbers = [site.phone, site.phoneSecondary].filter(Boolean);
+
+const focus =
+  "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-600";
+
+const textLink = `transition-colors duration-200 hover:text-accent-700 motion-reduce:transition-none ${focus}`;
+
+const label =
+  "text-xs font-semibold uppercase tracking-[0.14em] text-text-secondary";
 
 export function Footer() {
   return (
     <footer
-      aria-label="ACQ IAS Academy footer"
-      className="w-full overflow-hidden bg-transparent"
+      aria-label={`${site.name} footer`}
+      className="w-full overflow-hidden"
     >
-      {/* Main Footer Content */}
-      <div className="mx-auto w-full max-w-[1600px] px-[clamp(20px,6vw,96px)] pt-[clamp(40px,5vw,72px)]">
+      <div className="container-content">
 
-        {/* Row 1: Brand + Contact */}
-        <div className="grid grid-cols-1 gap-9 md:grid-cols-[minmax(0,1fr)_minmax(240px,0.65fr)] md:items-start md:gap-12 lg:gap-20">
+        {/* Main footer */}
+        <div className="grid grid-cols-1 gap-x-10 gap-y-12 py-12 sm:grid-cols-2 md:py-16 lg:grid-cols-12">
 
-          {/* Brand Information */}
-          <div className="flex min-w-0 flex-col items-start">
+          {/* Brand */}
+          <div className="flex min-w-0 flex-col items-start sm:col-span-2 lg:col-span-5">
 
             <a
               href="#main"
               aria-label={`${site.name} - Back to top`}
-              className="inline-flex rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-600"
+              className={`inline-flex rounded-sm ${focus}`}
             >
               <Image
                 src={logo}
@@ -71,120 +86,149 @@ export function Footer() {
               />
             </a>
 
-            <p className="mt-4 max-w-[460px] text-[14px] leading-[1.75] text-[#46515d]">
-              Guidance for the Odisha Civil Services (OCS) examination
-              in Bhubaneswar, from Prelims through Mains and Interview,
-              with offline, online and hybrid learning options.
+            <p className="mt-5 max-w-[46ch] text-sm leading-7 text-text-secondary">
+              Guidance for the Odisha Civil Services (OCS) examination in
+              Bhubaneswar, from Prelims through Mains and Interview, with
+              offline, online and hybrid learning options.
             </p>
-          </div>
 
-          {/* Contact Information */}
-          <div className="flex flex-col items-start md:items-end">
-
-            <div className="w-full max-w-[340px]">
-
-              <h2 className="mb-4 text-[12px] font-semibold uppercase tracking-[0.16em] text-accent-700">
-                Contact Us
-              </h2>
-
-              <address className="space-y-3 text-[14px] not-italic leading-[1.7] text-[#384554]">
-
-                <p>{site.address}</p>
-
-                {contactNumbers.map((phone, index) => (
-                  <p key={`${phone}-${index}`}>
-                    <a
-                      href={`tel:${phone.replace(/[^\d+]/g, "")}`}
-                      aria-label={`Call contact number ${index + 1}`}
-                      className="transition-colors duration-200 hover:text-accent-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-600 motion-reduce:transition-none"
-                    >
-                      {phone}
-                    </a>
-                  </p>
-                ))}
-
-                <p className="break-words">
-                  <a
-                    href={`mailto:${site.email}`}
-                    className="transition-colors duration-200 hover:text-accent-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-600 motion-reduce:transition-none"
-                  >
-                    {site.email}
-                  </a>
-                </p>
-
-              </address>
-            </div>
-          </div>
-        </div>
-
-        {/* Row 2: Social Icons + Copyright */}
-        <div className="mt-10 flex flex-col gap-5 pt-6 pb-7 sm:flex-row sm:items-center sm:justify-between md:mt-12">
-
-          {/* Social Media */}
-          <div
-            className="flex items-center gap-3"
-            role="group"
-            aria-label="ACQ IAS social media profiles"
-          >
-            {socialProfiles.map(
-              ({ label, href, Icon, color }) => {
-
-                const icon = (
-                  <Icon
-                    size={20}
-                    color={color}
-                    aria-hidden="true"
-                  />
-                );
-
-                const className = [
-                  "inline-flex size-11 items-center justify-center",
-                  "rounded-xl border border-[#e1e5e9]",
-                  "bg-white",
-                  "transition-colors duration-200",
-                  "hover:border-[#cbd5e1]",
-                  "hover:bg-[#f8fafc]",
-                  "focus-visible:outline-2",
-                  "focus-visible:outline-offset-3",
-                  "focus-visible:outline-accent-600",
-                  "motion-reduce:transition-none",
-                ].join(" ");
-
-                return href ? (
-                  <a
-                    key={label}
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={label}
-                    className={className}
-                  >
-                    {icon}
-                  </a>
-                ) : (
-                  <span
-                    key={label}
-                    title={`${label} - Add official profile URL before launch`}
-                    role="img"
-                    aria-label={`${label} profile link to be added`}
-                    className={`${className} cursor-default`}
-                  >
-                    {icon}
-                  </span>
-                );
-              }
+            {/* Social media */}
+            {socialProfiles.length > 0 && (
+              <ul
+                className="mt-6 flex items-center gap-3"
+                aria-label={`${site.name} social media profiles`}
+              >
+                {socialProfiles.map(
+                  ({ label: name, href, Icon, color }) => (
+                    <li key={name}>
+                      <a
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={name}
+                        className={`inline-flex size-10 items-center justify-center rounded-full bg-white ${color} ${focus}`}
+                      >
+                        <Icon size={17} aria-hidden="true" />
+                      </a>
+                    </li>
+                  )
+                )}
+              </ul>
             )}
           </div>
 
-          {/* Copyright */}
-          <p className="text-[12px] leading-5 text-[#66717d]">
+          {/* Explore */}
+          <nav
+            aria-labelledby="footer-explore"
+            className="lg:col-span-3"
+          >
+            <h2 id="footer-explore" className={label}>
+              Explore
+            </h2>
+
+            <ul className="mt-5 space-y-3">
+              {exploreLinks.map(({ label: text, href }) => (
+                <li key={href}>
+                  <a
+                    href={href}
+                    className={`group inline-flex items-center gap-2 text-sm font-medium text-text-primary ${textLink}`}
+                  >
+                    {text}
+
+                    <FaArrowUp
+                      size={10}
+                      aria-hidden="true"
+                      className="rotate-45 text-text-secondary transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+                    />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          {/* Contact */}
+          <div className="lg:col-span-4">
+
+            <h2 className={label}>
+              Contact us
+            </h2>
+
+            <address className="mt-5 not-italic">
+              <dl className="space-y-4 text-sm leading-7">
+
+                {/* Address */}
+                <div className="grid grid-cols-[5.5rem_1fr] gap-4">
+                  <dt className="text-text-secondary">
+                    Address
+                  </dt>
+
+                  <dd className="text-text-primary">
+                    {site.address}
+                  </dd>
+                </div>
+
+                {/* Phone */}
+                <div className="grid grid-cols-[5.5rem_1fr] gap-4">
+                  <dt className="text-text-secondary">
+                    Phone
+                  </dt>
+
+                  <dd className="flex flex-col text-text-primary">
+                    {phoneNumbers.map((phone, index) => (
+                      <a
+                        key={`${phone}-${index}`}
+                        href={`tel:${phone.replace(/[^\d+]/g, "")}`}
+                        className={`w-fit whitespace-nowrap tabular-nums ${textLink}`}
+                      >
+                        {phone}
+                      </a>
+                    ))}
+                  </dd>
+                </div>
+
+                {/* Email */}
+                <div className="grid grid-cols-[5.5rem_1fr] gap-4">
+                  <dt className="text-text-secondary">
+                    Email
+                  </dt>
+
+                  <dd className="min-w-0 break-words text-text-primary">
+                    <a
+                      href={`mailto:${site.email}`}
+                      className={textLink}
+                    >
+                      {site.email}
+                    </a>
+                  </dd>
+                </div>
+
+              </dl>
+            </address>
+          </div>
+        </div>
+
+        {/* Legal bar */}
+        <div className="flex flex-col gap-5 py-6 sm:flex-row sm:items-center sm:justify-between">
+
+          <p className="text-xs leading-5 text-text-secondary">
             © {new Date().getFullYear()} {site.name}. All rights reserved.
           </p>
+
+          <a
+            href="#main"
+            className={`inline-flex w-fit items-center gap-2 text-sm font-medium text-text-primary ${textLink}`}
+          >
+            Back to top
+
+            <span className="inline-flex size-10 items-center justify-center rounded-full bg-background-inverted text-text-inverted">
+              <FaArrowUp size={13} aria-hidden="true" />
+            </span>
+          </a>
 
         </div>
       </div>
 
-      {/* Full-Width Rath Yatra Artwork */}
+      {/* Full-width Rath Yatra artwork */}
       <div className="relative isolate h-[clamp(210px,36vw,520px)] w-full overflow-hidden">
 
         <Image
@@ -192,9 +236,9 @@ export function Footer() {
           alt="Watercolour illustration of Jagannath Puri Rath Yatra, featuring the three decorated chariots, Jagannath Temple and devotees."
           fill
           sizes="100vw"
+          placeholder="blur"
           className="select-none object-cover object-[50%_58%]"
           draggable={false}
-          priority={false}
         />
 
       </div>

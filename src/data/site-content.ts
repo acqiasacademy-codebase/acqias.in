@@ -7,7 +7,7 @@ export const courses: Course[] = [
     exam: "Odisha Civil Services (OCS)",
     title: "OCS Fundamental Course",
     featured: true,
-    duration: "1 year · 1,000–1,200 hours",
+    duration: "1 year · 1,200 hours",
     summary:
       "Integrated preparation for OCS Prelims and Mains, including compulsory papers and optional subject coverage.",
     highlights: [

@@ -6,7 +6,7 @@ const csp = [
   `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://acqias.com",
-  "frame-src 'self' https://www.youtube-nocookie.com",
+  "frame-src 'self' https://youtube-nocookie.com",
   "frame-ancestors 'none'",
   "object-src 'none'",
   "base-uri 'self'",
@@ -14,17 +14,18 @@ const csp = [
 ].join("; ");
 
 /** @type {import('next').NextConfig} */
-export default {
+const nextConfig = {
   // Keep the application root deterministic for Turbopack.
   turbopack: { root: fileURLToPath(new URL(".", import.meta.url)) },
   poweredByHeader: false,
   images: {
+    dangerouslyAllowLocalIP: true,
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
       {
         protocol: "https",
         hostname: "acqias.com",
-        pathname: "/public/assets/eguru/images/**",
+        pathname: "/public/**",
       },
     ],
   },
@@ -43,3 +44,5 @@ export default {
     ];
   },
 };
+
+export default nextConfig;

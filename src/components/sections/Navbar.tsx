@@ -25,7 +25,7 @@ export function Navbar() {
           size="medium"
           className="h-10 shrink-0 px-4 py-2 text-sm sm:h-11 sm:px-5 sm:py-2.5"
         >
-          Contact admissions
+          Book a Demo class
         </ButtonLink>
       </nav>
     </header>
