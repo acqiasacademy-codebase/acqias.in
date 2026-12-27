@@ -67,9 +67,6 @@ export function Faculty({ faculty }: { faculty: FacultyProfile[] }) {
       <div className="relative mt-6 md:mt-0">
         {/* Keep profile details above the portraits until the layout has enough width to overlay safely. */}
         <div ref={detailRef} aria-live="polite" className="relative z-10 max-w-md xl:absolute xl:left-0 xl:top-12">
-          <p className="text-xs font-semibold uppercase tracking-[0.1em] text-text-secondary">
-            Faculty profile · {String(activeIndex + 1).padStart(2, "0")} / {String(faculty.length).padStart(2, "0")}
-          </p>
           <h3 className="mt-3 t-card-title text-text-primary sm:mt-4">{active.name}</h3>
           <p className="mt-2 text-sm font-semibold text-text-primary">{active.role}</p>
           <p className="mt-3 max-w-md t-copy text-text-secondary sm:mt-4">{active.bio}</p>
@@ -110,9 +107,6 @@ export function Faculty({ faculty }: { faculty: FacultyProfile[] }) {
           })}
         </div>
       </div>
-      <p className="mt-4 text-xs text-text-secondary">
-        Faculty names, expertise and biographies are placeholders pending verification.
-      </p>
     </Section>
   );
 }

@@ -5,7 +5,7 @@ import { site } from "@/lib/site";
 export function Cta() {
   return (
     <section id="counselling" aria-labelledby="cta-title" className="container-panel pb-[clamp(48px,6vw,80px)] pt-[clamp(28px,4vw,52px)]">
-      <div className="relative isolate overflow-hidden rounded-card bg-accent-600 card-pad-lg text-text-white">
+      <div className="relative isolate overflow-hidden rounded-card bg-neutral-900 card-pad-lg text-text-white">
         <div className="mx-auto grid max-w-[1280px] items-center gap-6 sm:gap-8 lg:grid-cols-[1.1fr_.9fr] lg:gap-14">
           <div>
             <h2 id="cta-title" className="t-section">Find the right programme for your preparation.</h2>

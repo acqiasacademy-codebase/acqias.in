@@ -56,7 +56,7 @@ export async function getCourses(): Promise<Course[]> {
 
 /** Editable people placeholders. Replace these entries with verified OCS
  * student results and faculty profiles before publishing the live website. */
-const students: StudentProfile[] = Array.from({ length: 16 }, (_, index) => {
+const students: StudentProfile[] = Array.from({ length: 18 }, (_, index) => {
   const number = String(index + 1).padStart(2, "0");
   return {
     id: `student-${number}`,

@@ -4,7 +4,6 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { animate, createScope, utils } from "animejs";
 import { ProfilePlaceholder } from "@/components/illustrations/ProfilePlaceholder";
-import { Section } from "@/components/ui";
 import type { StudentProfile } from "@/types";
 
 type StudentRowProps = {
@@ -19,8 +18,8 @@ function StudentRow({ students, direction, label }: StudentRowProps) {
   const duplicated = [...students, ...students];
 
   return (
-    <div className="student-marquee overflow-hidden" role="region" aria-label={label} tabIndex={0}>
-      <ul data-student-track={direction} className="flex w-max shrink-0 gap-4 pr-0">
+    <div className="student-marquee w-full overflow-hidden" role="region" aria-label={label} tabIndex={0}>
+      <ul data-student-track={direction} className="flex w-max shrink-0 list-none gap-[clamp(16px,2.1vw,36px)] p-0">
         {duplicated.map((student, index) => {
           const duplicate = index >= students.length;
           const sourceIndex = index % students.length;
@@ -29,15 +28,15 @@ function StudentRow({ students, direction, label }: StudentRowProps) {
             <li
               key={`${student.id}-${index}`}
               aria-hidden={duplicate || undefined}
-              className="w-[132px] shrink-0 py-2 sm:w-[144px] md:w-[152px]"
+              className="w-[clamp(116px,9.5vw,166px)] shrink-0 py-1"
             >
-              <div className="relative aspect-[4/5] overflow-hidden rounded-media border border-separator-border bg-background-secondary-default">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-[18px] bg-background-secondary-default">
                 {student.photoUrl ? (
                   <Image
                     src={student.photoUrl}
                     alt={duplicate ? "" : student.name}
                     fill
-                    sizes="(min-width: 768px) 152px, (min-width: 640px) 144px, 132px"
+                    sizes="(min-width: 1280px) 166px, (min-width: 640px) 9.5vw, 116px"
                     className="object-cover"
                   />
                 ) : (
@@ -48,10 +47,10 @@ function StudentRow({ students, direction, label }: StudentRowProps) {
                   />
                 )}
               </div>
-              <p className="mt-2 truncate text-sm font-semibold text-text-primary">
+              <p className="mt-2.5 truncate text-[13px] font-semibold leading-[1.35] text-text-primary sm:text-sm">
                 {student.name}
               </p>
-              <p className="mt-0.5 min-h-8 text-xs leading-[1.4] text-text-secondary line-clamp-2">
+              <p className="mt-1 min-h-8 text-[11px] leading-[1.4] text-text-secondary sm:text-xs">
                 {student.exam}
               </p>
             </li>
@@ -63,9 +62,9 @@ function StudentRow({ students, direction, label }: StudentRowProps) {
 }
 
 /**
- * Restores the original two-row, opposing-direction achiever showcase.
- * Student details and optional portraits are editable placeholders until
- * ACQ IAS supplies verified OCS results and approved photographs.
+ * Full-width, two-row OCS achiever showcase inspired by the supplied reference.
+ * Replace the editable placeholder records with verified results and approved
+ * portraits before publishing the live website.
  */
 export function Students({ students }: { students: StudentProfile[] }) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -146,19 +145,20 @@ export function Students({ students }: { students: StudentProfile[] }) {
   }, [students.length]);
 
   return (
-    <Section
-      id="students"
-      title="Students who made the list"
-    >
-      <div ref={rootRef} className="mt-7 sm:mt-9">
-        <div className="relative left-1/2 w-screen max-w-none -translate-x-1/2 space-y-4 sm:space-y-5">
-          <StudentRow students={firstRow} direction="left" label="Student achievers, first row" />
-          <StudentRow students={secondRow} direction="right" label="Student achievers, second row" />
-        </div>
-        <p className="mt-3 text-xs text-text-secondary">
-          Student names, results and portraits are placeholders pending verification.
-        </p>
+    <section id="students" aria-labelledby="students-title" className="overflow-hidden py-[clamp(52px,6.5vw,96px)]">
+      <div className="mx-auto mb-[clamp(30px,4vw,56px)] w-full px-5 text-center sm:px-8">
+        <h2
+          id="students-title"
+          className="text-[clamp(34px,4.6vw,66px)] font-semibold leading-[1.04] tracking-[-0.05em] text-text-primary"
+        >
+          Students who made the list
+        </h2>
       </div>
-    </Section>
+
+      <div ref={rootRef} className="space-y-[clamp(22px,2.4vw,38px)]">
+        <StudentRow students={firstRow} direction="left" label="Student achievers, first row" />
+        <StudentRow students={secondRow} direction="right" label="Student achievers, second row" />
+      </div>
+    </section>
   );
 }
