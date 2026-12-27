@@ -6,7 +6,7 @@ import {
   RiTimeLine,
 } from "@remixicon/react";
 import type { ComponentType } from "react";
-import { ButtonLink } from "@/components/base/buttons/button";
+import { ButtonLink } from "@/components/ui/Button";
 import { Reveal, Section, cardClass } from "@/components/ui";
 import type { Course } from "@/types";
 
@@ -28,7 +28,7 @@ function CourseCard({ course, featured = false }: CourseCardProps) {
       data-reveal
       className={`flex h-full min-w-0 flex-col rounded-card p-5 sm:p-6 lg:p-7 ${
         featured
-          ? "border border-neutral-800 bg-neutral-900 text-white"
+          ? "border border-accent-700 bg-accent-600 text-white"
           : `${cardClass} text-text-primary`
       }`}
     >

@@ -1,35 +1,35 @@
 {
- "name": "ocs-coaching-web",
- "version": "0.1.0",
- "private": true,
- "scripts": {
-  "dev": "next dev",
-  "build": "next build",
-  "start": "next start",
-  "lint": "eslint .",
-  "typecheck": "tsc --noEmit",
-  "format": "prettier --write ."
- },
- "dependencies": {
-  "@icons-pack/react-simple-icons": "^13.16.0",
-  "@remixicon/react": "^4.9.0",
-  "animejs": "^4",
-  "next": "^16",
-  "react": "^19",
-  "react-aria-components": "^1.17.0",
-  "react-dom": "^19",
-  "react-icons": "^5.7.0",
-  "tailwind-merge": "^3.6.0"
- },
- "devDependencies": {
-  "@tailwindcss/postcss": "^4",
-  "@types/node": "^22",
-  "@types/react": "^19",
-  "@types/react-dom": "^19",
-  "eslint": "^9",
-  "eslint-config-next": "^16",
-  "prettier": "^3",
-  "tailwindcss": "^4",
-  "typescript": "^5"
- }
+  "name": "acq-ias-website",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run typecheck && npm run lint && npm run build"
+  },
+  "dependencies": {
+    "@remixicon/react": "^4.9.0",
+    "animejs": "^4",
+    "next": "^16",
+    "react": "^19",
+    "react-dom": "^19",
+    "react-icons": "^5.7.0",
+    "tailwind-merge": "^3.6.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "^16",
+    "prettier": "^3",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
 }

@@ -77,40 +77,39 @@ export function Students({ students }: { students: StudentProfile[] }) {
     if (!root || students.length < 2) return;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let scope = createScope({ root });
+    let scope: ReturnType<typeof createScope> | undefined;
     let resizeFrame = 0;
 
-    const resetAnimations = () => {
-      scope.revert();
+    const stopAnimations = () => {
+      scope?.revert();
+      scope = undefined;
       root.querySelectorAll<HTMLElement>(".student-marquee").forEach((row) => {
         delete row.dataset.animatedMarquee;
       });
     };
 
     const startAnimations = () => {
-      resetAnimations();
+      stopAnimations();
       if (reduceMotion.matches) return;
 
-      scope = createScope({ root });
-      scope.add(() => {
+      scope = createScope({ root }).add(() => {
         root.querySelectorAll<HTMLElement>("[data-student-track]").forEach((track) => {
-          const cycleCount = Math.floor(track.children.length / 2);
-          const lastCard = track.children.item(cycleCount - 1) as HTMLElement | null;
-          if (!lastCard) return;
+          const originalCount = Math.floor(track.children.length / 2);
+          const lastOriginalCard = track.children.item(originalCount - 1) as HTMLElement | null;
+          if (!lastOriginalCard) return;
 
           const gap = Number.parseFloat(window.getComputedStyle(track).columnGap) || 0;
           const distance =
-            lastCard.getBoundingClientRect().right - track.getBoundingClientRect().left + gap;
+            lastOriginalCard.getBoundingClientRect().right -
+            track.getBoundingClientRect().left +
+            gap;
           if (distance <= 0) return;
 
-          const direction = track.dataset.studentTrack;
-          const from = direction === "right" ? -distance : 0;
-          const to = direction === "right" ? 0 : -distance;
-
-          utils.set(track, { x: from });
+          const movesRight = track.dataset.studentTrack === "right";
+          utils.set(track, { x: movesRight ? -distance : 0 });
           animate(track, {
-            x: to,
-            duration: direction === "right" ? 56000 : 50000,
+            x: movesRight ? 0 : -distance,
+            duration: movesRight ? 56000 : 52000,
             ease: "linear",
             loop: true,
           });
@@ -127,11 +126,22 @@ export function Students({ students }: { students: StudentProfile[] }) {
       resizeFrame = window.requestAnimationFrame(startAnimations);
     };
 
+    let receivedInitialResize = false;
     const resizeObserver = typeof ResizeObserver === "undefined"
       ? null
-      : new ResizeObserver(scheduleRestart);
+      : new ResizeObserver(() => {
+          if (!receivedInitialResize) {
+            receivedInitialResize = true;
+            return;
+          }
+          scheduleRestart();
+        });
     resizeObserver?.observe(root);
-    window.addEventListener("resize", scheduleRestart, { passive: true });
+
+    if (!resizeObserver) {
+      window.addEventListener("resize", scheduleRestart, { passive: true });
+    }
+
     reduceMotion.addEventListener("change", scheduleRestart);
     startAnimations();
 
@@ -140,7 +150,7 @@ export function Students({ students }: { students: StudentProfile[] }) {
       window.removeEventListener("resize", scheduleRestart);
       reduceMotion.removeEventListener("change", scheduleRestart);
       if (resizeFrame) window.cancelAnimationFrame(resizeFrame);
-      resetAnimations();
+      stopAnimations();
     };
   }, [students.length]);
 
@@ -149,7 +159,7 @@ export function Students({ students }: { students: StudentProfile[] }) {
       <div className="mx-auto mb-[clamp(30px,4vw,56px)] w-full px-5 text-center sm:px-8">
         <h2
           id="students-title"
-          className="text-[clamp(34px,4.6vw,66px)] font-semibold leading-[1.04] tracking-[-0.05em] text-text-primary"
+          className="t-section text-text-primary"
         >
           Students who made the list
         </h2>

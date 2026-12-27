@@ -23,7 +23,7 @@ const small: { icon: Icon; title: string; text: string }[] = [
 
 export function WhyUs() {
   return (
-    <section id="why" aria-labelledby="why-title" className="container-panel py-6 sm:py-8 lg:py-10">
+    <section id="why" aria-labelledby="why-title" className="container-panel section-y">
       <div className="relative isolate overflow-hidden rounded-panel border border-border-button-default bg-background-primary-default p-4 sm:p-6 md:p-8 xl:p-12">
         <div className="mx-auto max-w-[1280px]">
           <SectionHeader titleId="why-title" title="Everything you need to prepare, in one place" />

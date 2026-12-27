@@ -112,8 +112,13 @@ export function Stories({ items }: { items: Testimonial[] }) {
   const updateEdges = useCallback(() => {
     const rail = railRef.current;
     if (!rail) return;
-    const maxScroll = rail.scrollWidth - rail.clientWidth;
-    setEdge({ start: rail.scrollLeft <= 2, end: maxScroll <= 2 || rail.scrollLeft >= maxScroll - 2 });
+    const maxScroll = Math.max(0, rail.scrollWidth - rail.clientWidth);
+    const start = rail.scrollLeft <= 2;
+    const end = maxScroll <= 2 || rail.scrollLeft >= maxScroll - 2;
+
+    setEdge((current) =>
+      current.start === start && current.end === end ? current : { start, end },
+    );
   }, []);
 
   useEffect(() => {
@@ -153,11 +158,11 @@ export function Stories({ items }: { items: Testimonial[] }) {
         <div className="max-w-[780px]">
           <h2
             id="stories-title"
-            className="text-[clamp(40px,5.2vw,76px)] font-semibold leading-[0.99] tracking-[-0.055em] text-text-primary"
+            className="t-section text-text-primary"
           >
             Stories worth sharing.
           </h2>
-          <p className="mt-4 max-w-[640px] text-[clamp(14px,1.2vw,17px)] leading-[1.65] text-text-secondary">
+          <p className="t-lead mt-4 max-w-[640px] text-text-secondary">
             Hear from learners about their preparation, the support they received and the small milestones that kept them moving forward.
           </p>
         </div>

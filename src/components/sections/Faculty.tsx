@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { animate } from "animejs";
+import { animate, createScope } from "animejs";
 import { RiArrowLeftLine, RiArrowRightLine } from "@remixicon/react";
 import { ProfilePlaceholder } from "@/components/illustrations/ProfilePlaceholder";
-import { Button } from "@/components/base/buttons/button";
+import { Button } from "@/components/ui/Button";
 import { Section } from "@/components/ui";
 import type { FacultyProfile } from "@/types";
 
@@ -18,14 +18,16 @@ export function Faculty({ faculty }: { faculty: FacultyProfile[] }) {
     const detail = detailRef.current;
     if (!detail || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const animation = animate(detail, {
-      opacity: [0.4, 1],
-      y: [8, 0],
-      duration: 320,
-      ease: "out(3)",
+    const scope = createScope({ root: detail }).add(() => {
+      animate(detail, {
+        opacity: [0.55, 1],
+        y: [6, 0],
+        duration: 360,
+        ease: "out(3)",
+      });
     });
 
-    return () => animation.revert();
+    return () => scope.revert();
   }, [activeIndex]);
 
   if (!active) return null;

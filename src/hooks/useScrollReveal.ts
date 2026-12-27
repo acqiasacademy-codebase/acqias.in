@@ -1,61 +1,65 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { animate, stagger } from "animejs";
+import { animate, createScope, stagger } from "animejs";
 
-/** Reveal section content once when it enters the viewport. Card hover/focus
- * movement is intentionally not part of this hook so surfaces stay static. */
+/** Reveal marked content once as it enters the viewport. */
 export function useScrollReveal<T extends HTMLElement>() {
   const ref = useRef<T>(null);
 
   useEffect(() => {
     const root = ref.current;
     if (!root || !("IntersectionObserver" in window)) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reduceMotion.matches) return;
-
-    const pendingAnimations: ReturnType<typeof animate>[] = [];
-    const revealItems = Array.from(
-      root.querySelectorAll<HTMLElement>("[data-reveal]"),
-    );
-
+    const scope = createScope({ root });
+    let observer: IntersectionObserver | undefined;
+    let animationFrame = 0;
     let queuedItems: HTMLElement[] = [];
-    let frame = 0;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          queuedItems.push(entry.target as HTMLElement);
-          observer.unobserve(entry.target);
+    const animateQueuedItems = () => {
+      animationFrame = 0;
+      if (!queuedItems.length) return;
+
+      const targets = queuedItems;
+      queuedItems = [];
+
+      scope.add(() => {
+        animate(targets, {
+          opacity: [0, 1],
+          y: [12, 0],
+          delay: stagger(45),
+          duration: 480,
+          ease: "out(3)",
         });
+      });
+    };
 
-        if (!queuedItems.length || frame) return;
-        frame = window.requestAnimationFrame(() => {
-          const targets = queuedItems;
-          queuedItems = [];
-          frame = 0;
-          pendingAnimations.push(
-            animate(targets, {
-              opacity: [0, 1],
-              y: [14, 0],
-              duration: 500,
-              delay: stagger(55),
-              ease: "out(3)",
-            }),
-          );
-        });
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -32px 0px" },
-    );
+    scope.add(() => {
+      observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            observer?.unobserve(entry.target);
+            queuedItems.push(entry.target as HTMLElement);
+          });
 
-    revealItems.forEach((item) => observer.observe(item));
+          if (queuedItems.length && !animationFrame) {
+            animationFrame = window.requestAnimationFrame(animateQueuedItems);
+          }
+        },
+        { threshold: 0.12, rootMargin: "0px 0px -28px 0px" },
+      );
+
+      root.querySelectorAll<HTMLElement>("[data-reveal]").forEach((item) => {
+        observer?.observe(item);
+      });
+    });
 
     return () => {
-      observer.disconnect();
-      if (frame) window.cancelAnimationFrame(frame);
-      pendingAnimations.forEach((animation) => animation.revert());
+      observer?.disconnect();
+      if (animationFrame) window.cancelAnimationFrame(animationFrame);
+      scope.revert();
     };
   }, []);
 

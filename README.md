@@ -1,6 +1,6 @@
-# ACQ IAS Academy website
+# ACQ IAS Academy
 
-A responsive, OCS-focused Next.js App Router website for ACQ IAS Academy. The site uses the supplied ACQ IAS brochure as its primary source for course and institutional information.
+A responsive, OCS-focused landing page built with Next.js App Router, React, TypeScript, Tailwind CSS v4 and Anime.js 4.
 
 ## Requirements
 
@@ -10,7 +10,7 @@ A responsive, OCS-focused Next.js App Router website for ACQ IAS Academy. The si
 ## Local development
 
 ```bash
-npm install
+npm ci
 cp .env.example .env.local
 npm run dev
 ```
@@ -28,42 +28,39 @@ npm run build
 ## Project structure
 
 ```text
-src/app/                  App Router layout, homepage, metadata, sitemap and robots
-src/assets/               Official ACQ IAS logo
-src/components/base/      Reusable UI primitives
-src/components/sections/  Homepage sections
-src/components/ui/        Shared section and reveal primitives
-src/components/illustrations/ Original inline SVG illustrations and profile placeholders
-src/hooks/                Small client-side interaction hooks
-src/lib/                  Site-wide institute details
-src/services/             Brochure-backed course data
-src/styles/               Tailwind, design tokens and global styles
-src/types/                Shared TypeScript types
-src/utils/                Class and interaction helpers
+src/
+  app/             App Router, metadata, sitemap and robots
+  assets/          ACQ IAS logo and Rath Yatra footer artwork
+  components/
+    illustrations/ Original SVG illustrations and profile placeholders
+    sections/      Homepage sections
+    ui/            Shared buttons, section layout and reveal component
+  data/            Editable course, student, faculty, testimonial and FAQ content
+  hooks/           Small client-side hooks
+  lib/             Site-wide academy details
+  styles/          One global Tailwind/design-token stylesheet
+  types/           Shared TypeScript models
+  utils/           Small shared utilities
 ```
 
-## Environment
+## Configuration
 
-Set `NEXT_PUBLIC_SITE_URL` to the canonical production origin before deployment. It is used for canonical metadata, the sitemap, robots directives and structured data.
+Set `NEXT_PUBLIC_SITE_URL` to the exact canonical production origin. It is used for canonical metadata, the sitemap, robots directives and structured data.
 
-## Content and integrations
+## Content and production notes
 
-- Course descriptions and FAQs focus on the Odisha Civil Services (OCS) examination and are based on the ACQ IAS brochure supplied for this project.
-- The displayed address, phone numbers and email are based on the academy's public contact information; confirm them with the academy before launch.
-- Enquiry actions currently open WhatsApp, the phone dialler or map directions. No lead form is shown until a real, secure submission endpoint is available.
-- Student and faculty sections use the original two-row achievement marquee and featured-portrait carousel layouts. Their data currently uses clearly labelled placeholders and neutral vector portraits. Replace the `students` and `faculty` arrays in `src/services/index.ts` with verified details before launch; optional `photoUrl` values can point to approved local images in `/public`.
-- Publish student names, results, faculty profiles, photographs and testimonials only after verifying the details and obtaining the required consent.
-- Admissions, careers, blog and current-affairs resources currently link to the existing `acqias.com` website; update them when those routes are migrated to this project.
-- The hero and About section use the academy building image hosted on the existing official `acqias.com` website. For production resilience, consider adding an approved optimised copy to the project assets and serving it locally.
-- The About section includes a custom inline SVG illustration. The student and faculty placeholders use original neutral vector portraits until approved profile photography is supplied.
-- The visual palette uses warm neutral page and card surfaces, dark text and a restrained ACQ blue accent for primary actions, selected icons and illustration details. Main homepage sections use solid colour surfaces rather than decorative gradients; drop shadows have been removed.
-- Anime.js 4 powers the hero and menu entrances, staggered viewport reveals, faculty-detail transitions and the continuous two-row student marquee. Cards remain static on pointer hover; the student rows have no pause button or hover-pause behaviour. Marquee rows become manually scrollable when reduced motion is enabled, and animations clean up on unmount.
+- Course descriptions and FAQs are aligned with the ACQ IAS brochure supplied for this project and focus on the Odisha Civil Services (OCS) examination.
+- Edit `src/data/site-content.ts` to replace student, faculty and testimonial placeholders. Publish names, results, photographs, quotes and videos only after verification and consent.
+- Confirm the address, both phone numbers (including the secondary placeholder in `src/lib/site.ts`), email, WhatsApp destination and social profile URLs before launch.
+- The hero and About section reference the existing academy-building image on `acqias.com`. Confirm reuse rights or replace it with an approved local asset.
+- Anime.js 4 handles the hero entrance, viewport reveals, faculty profile transitions and student marquee. Animations are scoped and reverted on cleanup; reduced-motion preferences are respected.
+- Cards intentionally have no hover lift or scale animation. The student marquee becomes manually scrollable when reduced motion is enabled.
 
 ## Before production
 
-1. Set `NEXT_PUBLIC_SITE_URL` to the exact canonical domain (including `https://`).
-2. Confirm the contact details and WhatsApp destination.
-3. Confirm that the official building image may be reused, or replace it with approved local photography.
-4. Verify the production CSP against the deployed asset and analytics hosts.
+1. Set `NEXT_PUBLIC_SITE_URL` to the canonical domain.
+2. Verify all academy contact details and CTA destinations.
+3. Replace all placeholder student, faculty and testimonial content with verified, approved material.
+4. Confirm image rights and review the production Content Security Policy.
 5. Run typecheck, lint and production build in CI with dependencies installed.
-6. Test the menu, all contact actions, keyboard navigation, the faculty selector and responsive layouts at small phones, large phones, tablets, laptops and wide desktops.
+6. Test mobile, tablet and desktop layouts, keyboard access, faculty controls, testimonial scrolling and video embeds.

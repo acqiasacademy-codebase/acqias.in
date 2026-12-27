@@ -1,17 +1,17 @@
 "use client";
 import { useState } from "react";
-import { faqs } from "./faq-data";
+import { faqs } from "@/data/site-content";
 
 export function Faq() {
   const [open, setOpen] = useState<number | null>(0);
   return (
-    <section id="faq" aria-labelledby="faq-title" className="px-[clamp(16px,4vw,32px)] py-[clamp(56px,7.5vw,112px)] min-[1200px]:py-[clamp(88px,8vw,120px)]">
-      <div className="mx-auto grid w-[min(1280px,100%)] grid-cols-1 items-start gap-6 min-[701px]:grid-cols-[minmax(220px,.72fr)_minmax(0,1.28fr)] min-[701px]:gap-8 min-[901px]:grid-cols-[minmax(260px,.82fr)_minmax(0,1.18fr)] min-[901px]:gap-[clamp(44px,7vw,96px)]">
+    <section id="faq" aria-labelledby="faq-title" className="container-content section-y">
+      <div className="mx-auto grid w-full grid-cols-1 items-start gap-6 min-[701px]:grid-cols-[minmax(220px,.72fr)_minmax(0,1.28fr)] min-[701px]:gap-8 min-[901px]:grid-cols-[minmax(260px,.82fr)_minmax(0,1.18fr)] min-[901px]:gap-[clamp(44px,7vw,96px)]">
         <div className="flex flex-col items-start self-stretch">
           <h2 id="faq-title" className="t-section max-w-[440px] text-text-primary">Good questions, clear answers.</h2>
           <p className="mt-[18px] max-w-[360px] text-[13px] leading-[1.65] text-text-secondary min-[701px]:mt-auto min-[701px]:pt-16 min-[701px]:text-sm">Still deciding where to begin? Contact the academy to discuss the right programme for your preparation.</p>
         </div>
-        <div aria-label="Frequently asked questions" className="grid gap-2 min-[701px]:gap-2.5">
+        <div role="region" aria-label="Frequently asked questions" className="grid gap-2 min-[701px]:gap-2.5">
           {faqs.map(([q, a], i) => {
             const isOpen = open === i;
             return (

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { animate, stagger } from "animejs";
+import { animate, createScope, stagger } from "animejs";
 import Image from "next/image";
 
 export function Hero() {
@@ -11,16 +11,18 @@ export function Hero() {
     const root = rootRef.current;
     if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const targets = Array.from(root.querySelectorAll<HTMLElement>("[data-hero-intro]"));
-    const animation = animate(targets, {
-      opacity: [0, 1],
-      y: [16, 0],
-      delay: stagger(95),
-      duration: 620,
-      ease: "out(3)",
+    const scope = createScope({ root }).add(() => {
+      const targets = Array.from(root.querySelectorAll<HTMLElement>("[data-hero-intro]"));
+      animate(targets, {
+        opacity: [0, 1],
+        y: [14, 0],
+        delay: stagger(85),
+        duration: 680,
+        ease: "out(3)",
+      });
     });
 
-    return () => animation.revert();
+    return () => scope.revert();
   }, []);
 
   return (

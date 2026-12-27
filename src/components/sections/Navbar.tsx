@@ -1,6 +1,6 @@
 import Image from "next/image";
 import logo from "@/assets/logo.png";
-import { ButtonLink } from "@/components/base/buttons/button";
+import { ButtonLink } from "@/components/ui/Button";
 import { site } from "@/lib/site";
 
 /** Minimal landing-page header: brand mark plus one clear admission action. */

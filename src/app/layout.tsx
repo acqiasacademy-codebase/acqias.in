@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter_Tight } from "next/font/google";
+import type { ReactNode } from "react";
 import { site } from "@/lib/site";
 import "@/styles/globals.css";
 
@@ -27,10 +28,10 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#f5f5f3" };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en-IN" className={inter.variable} data-scroll-behavior="smooth">
-      <body className="bg-background-full font-sans text-text-primary antialiased">
+      <body className="font-sans">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-control focus:bg-background-primary-default focus:px-4 focus:py-3">
           Skip to content
         </a>

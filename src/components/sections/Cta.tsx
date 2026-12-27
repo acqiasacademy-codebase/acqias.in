@@ -1,5 +1,5 @@
 import { RiArrowRightUpLine, RiMapPinLine, RiPhoneLine, RiWhatsappLine } from "@remixicon/react";
-import { ButtonLink } from "@/components/base/buttons/button";
+import { ButtonLink } from "@/components/ui/Button";
 import { site } from "@/lib/site";
 
 export function Cta() {

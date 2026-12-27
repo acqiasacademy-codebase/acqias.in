@@ -39,13 +39,7 @@ const socialProfiles = [
   },
 ];
 
-// Replace this dummy number before production.
-const additionalContactNumber = "+91 98765 43210";
-
-const contactNumbers = [
-  site.phone,
-  additionalContactNumber,
-];
+const contactNumbers = [site.phone, site.phoneSecondary];
 
 export function Footer() {
   return (
