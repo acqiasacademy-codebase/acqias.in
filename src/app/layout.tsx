@@ -6,7 +6,7 @@ import "@/styles/globals.css";
 const inter = Inter_Tight({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const title = `${site.name} | OPSC OCS / OAS Coaching in ${site.city}`;
+  const title = `${site.name} | UPSC and OPSC Coaching in ${site.city}`;
   return {
     metadataBase: new URL(site.url),
     title, description: site.description,

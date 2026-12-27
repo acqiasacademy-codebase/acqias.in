@@ -1,23 +1,35 @@
-"use client";
-import type { HTMLAttributes } from "react";
-import { useScrollReveal } from "@/hooks/useScrollReveal";
-import { cx } from "@/utils/cx";
+import type { ReactNode } from "react";
+export { Reveal } from "./Reveal";
 
-/** BoardUI card recipe: 24px radius, hairline border, primary surface. Add card-pad (or card-pad-lg) for padding. */
+/** One card recipe for the whole page: 24px radius, hairline border, white surface. Add card-pad for padding. */
 export const cardClass = "rounded-card border border-border-button-default bg-background-primary-default";
 
-/** Wrap a group; children marked data-reveal fade in once on scroll. */
-export function Reveal({ className, ...p }: HTMLAttributes<HTMLDivElement>) {
-  const ref = useScrollReveal<HTMLDivElement>();
-  return <div ref={ref} className={className} {...p} />;
+export function Eyebrow({ children, light }: { children: ReactNode; light?: boolean }) {
+  return (
+    <p className={`mb-4 inline-flex items-center gap-[9px] text-xs font-bold uppercase tracking-[0.13em] ${light ? "text-text-white/80" : "text-accent-600"}`}>
+      <span aria-hidden className="h-0.5 w-[22px] bg-spark" />{children}
+    </p>
+  );
 }
-export function Section({ id, title, intro, children }: { id: string; title: string; intro?: string; children: React.ReactNode }) {
+
+/** The single section header used by every section: eyebrow, title, short lead, optional right-hand action. */
+export function SectionHeader({ titleId, eyebrow, title, intro, action }: { titleId: string; eyebrow?: string; title: string; intro?: string; action?: ReactNode }) {
+  return (
+    <div className="section-intro flex flex-wrap items-end justify-between gap-6">
+      <div className="max-w-[760px]">
+        {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+        <h2 id={titleId} className="t-section text-text-primary">{title}</h2>
+        {intro && <p className="t-lead mt-4 max-w-[560px] text-text-secondary">{intro}</p>}
+      </div>
+      {action}
+    </div>
+  );
+}
+
+export function Section({ id, eyebrow, title, intro, action, children }: { id: string; eyebrow?: string; title: string; intro?: string; action?: ReactNode; children: ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="container-content section-y">
-      <div className="section-intro mx-auto max-w-3xl text-center">
-        <h2 id={`${id}-title`} className="t-section text-text-primary">{title}</h2>
-        {intro && <p className={"t-lead mt-4 text-text-secondary"}>{intro}</p>}
-      </div>
+      <SectionHeader titleId={`${id}-title`} eyebrow={eyebrow} title={title} intro={intro} action={action} />
       {children}
     </section>
   );

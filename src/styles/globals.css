@@ -1082,7 +1082,7 @@ input[type="search"]::-webkit-search-cancel-button {
 html { scroll-behavior: smooth; scroll-padding-top: 88px; }
 body { overflow-x: clip; }
 @keyframes marquee { to { transform: translateX(-50%); } }
-.marquee__track { display: flex; width: max-content; animation: marquee 70s linear infinite; }
+.marquee__track { display: flex; width: max-content; animation: marquee 130s linear infinite; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .marquee { overflow-x: auto; }

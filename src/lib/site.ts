@@ -1,6 +1,8 @@
 export const site = {
-  name: "ACQ IAS",
+  name: "ACQ IAS Academy",
+  tagline: "Always Committed To Quality",
   city: "Bhubaneswar",
+  locality: "Jayadev Vihar",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  description: "OPSC OCS / OAS coaching in Bhubaneswar: Prelims and Mains foundation, optional subjects and test series.",
+  description: "UPSC and OPSC civil services coaching in Bhubaneswar: Prelims, Mains and Interview guidance in offline, online and hybrid modes.",
 };

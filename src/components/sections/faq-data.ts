@@ -1,26 +1,8 @@
 export const faqs: [string, string][] = [
- [
-  "What learning formats are available at ACQ IAS?",
-  "ACQ IAS offers offline, online and recorded learning formats. You can explore the available programmes and choose the format that best fits your learning routine."
- ],
- [
-  "Can I continue learning if I cannot attend classes in person?",
-  "Online and recorded learning options are available alongside offline classes. Check the programme details to understand which options are available for the course you are interested in."
- ],
- [
-  "Does ACQ IAS provide personal mentoring?",
-  "Personal mentoring is part of the ACQ IAS learning approach. It is intended to help aspirants get direction and stay focused through their preparation journey."
- ],
- [
-  "What are the 500+ mindmaps used for?",
-  "The mindmaps are visual learning and revision resources designed to help you revisit important ideas and organise your study material."
- ],
- [
-  "How do I know which programme is right for me?",
-  "The right option depends on your preparation level, goals and preferred learning format. Review the programme information and speak with the ACQ IAS team before deciding."
- ],
- [
-  "Where can I find details about courses and enrolment?",
-  "Visit the ACQ IAS programmes page for course information. For current batches, availability and enrolment guidance, contact the institute directly."
- ]
+  ["Which courses do you offer?", "UPSC and OPSC fundamental courses, OCS crash, test and mentorship batches, and pre-foundation and foundation courses for undergraduates."],
+  ["Are classes offline or online?", "All courses run in offline, online or hybrid mode."],
+  ["How long is the fundamental course?", "One year, with 1000–1200 hours of classes covering Prelims and Mains, including the optional subject."],
+  ["Is there a hostel facility?", "Yes, for outstation students, both boys and girls."],
+  ["Will parents get updates?", "Yes. Parents and guardians get daily feedback on attendance, tests and library use, plus regular parent-teacher meetings."],
+  ["Is there a scholarship?", "Yes, there is a scholarship programme for meritorious students."],
 ];

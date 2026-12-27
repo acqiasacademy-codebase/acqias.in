@@ -2,18 +2,18 @@ import type { Achiever, Course, Faculty, Lead, ServiceResult, Testimonial, Toppe
 
 // Mock API layer. All data is sample data. Replace function bodies in Phase 2; keep signatures.
 const courses: Course[] = [
-  { id: "foundation", exam: "OPSC OCS Prelims + Mains", title: "OCS Prelims + Mains Foundation", featured: true, feeINR: 85000, duration: "12 months",
-    summary: "General Studies, CSAT, essay and Odisha-specific papers taught from the basics.",
-    highlights: ["Daily answer writing", "Odisha GS modules", "Mentor review every fortnight", "Interview guidance"],
-    batches: [{ id: "f1", startDate: "2027-01-11", mode: "Hybrid", seatsLeft: 18 }] },
-  { id: "optional", exam: "OCS Mains optional paper", title: "Optional Subjects", feeINR: 32000, duration: "5 months",
-    summary: "Odia literature, public administration, sociology and geography.",
-    highlights: ["Previous-year papers", "Topic-wise tests"],
-    batches: [{ id: "o1", startDate: "2027-02-01", mode: "Offline", seatsLeft: 25 }] },
-  { id: "prelims-tests", exam: "OCS Prelims", title: "Prelims Test Series", feeINR: 6500, duration: "24 tests",
-    summary: "Timed GS and CSAT mocks with negative marking and analysis.",
-    highlights: ["Full-length mocks", "Sectional analysis"],
-    batches: [{ id: "t1", startDate: "2027-01-03", mode: "Online", seatsLeft: 200 }] },
+  { id: "upsc", exam: "UPSC Civil Services", title: "UPSC IAS Fundamental", duration: "1 year, 1000–1200 hrs",
+    summary: "Regular morning and evening batches for Prelims and Mains.",
+    highlights: ["Optional subject included", "Morning and evening batches", "Offline, online or hybrid"] },
+  { id: "opsc", exam: "OPSC OAS / OCS", title: "OPSC OAS / OCS Fundamental", featured: true, duration: "1 year, 1200 hrs",
+    summary: "Prelims and Mains integrated, for graduates and above.",
+    highlights: ["Odia, English, Essay, GS and optional", "Daily test and answer writing", "Daily mentorship and improvement classes"] },
+  { id: "crash", exam: "OCS short batches", title: "Crash, Test and Mentorship", duration: "Batch-wise",
+    summary: "Focused OCS batches, plus OFS/OES batches as per advertisement.",
+    highlights: ["Crash courses: Prelims, Mains GS, Optional", "Test and discussion batches, essay batch", "Answer-writing mentorship, interview grooming"] },
+  { id: "foundation", exam: "For undergraduates", title: "Pre-Foundation and Foundation", duration: "6 months + 2 years",
+    summary: "Start early with a strong base in General Studies.",
+    highlights: ["Pre-foundation: NCERT, 6 months", "Foundation: Saturday and Sunday, 2 years", "Online and offline"] },
 ];
 
 const toppers: Topper[] = [1, 2, 3].map((n) => ({
@@ -28,8 +28,10 @@ const faces = ["photo-1534528741775-53994a69daeb", "photo-1500648767791-00dcc994
 const names = ["Ananya Das", "Rohit Mishra", "Sneha Patra", "Biswajit Nayak", "Priyanka Sahoo", "Subham Behera", "Lopamudra Dash", "Amit Swain", "Smita Rout", "Debasish Jena"];
 
 export async function getAchievers(): Promise<{ year: number; items: Achiever[] }[]> {
-  return [2021, 2022, 2023, 2024].map((year, y) => ({ year, items: names.map((name, i) => ({
-    id: `${year}-${i}`, name, exam: `OCS ${year}, Rank ${i * 7 + y + 3}`, photoUrl: faces[(i + y) % faces.length]! })) }));
+  const year = (y: number, i: number): Achiever[] => names.map((name, n) => ({
+    id: `${y}-${n}`, name, exam: `OCS ${y}, Rank ${n * 7 + i + 3}`, photoUrl: faces[(n + i) % faces.length]! }));
+  // Two rows: 2021 + 2022, then 2023 + 2024.
+  return [{ year: 2022, items: [...year(2021, 0), ...year(2022, 1)] }, { year: 2024, items: [...year(2023, 2), ...year(2024, 3)] }];
 }
 export async function getFaculty(): Promise<Faculty[]> {
   const bio = "Teaches with previous-year papers and weekly answer-writing reviews. Sample profile, replace with real faculty details.";

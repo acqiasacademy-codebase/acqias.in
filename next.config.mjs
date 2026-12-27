@@ -1,3 +1,5 @@
+import { fileURLToPath } from "node:url";
+
 const dev = process.env.NODE_ENV !== "production";
 const csp = [
   "default-src 'self'",
@@ -12,6 +14,8 @@ const csp = [
 
 /** @type {import('next').NextConfig} */
 export default {
+  // Pin the project root so Next.js ignores lockfiles in parent folders.
+  turbopack: { root: fileURLToPath(new URL(".", import.meta.url)) },
   poweredByHeader: false,
   images: {
     formats: ["image/avif", "image/webp"],

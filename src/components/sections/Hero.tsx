@@ -11,11 +11,11 @@ export function Hero() {
           <div>
             <h1 id="hero-title" className="max-w-3xl t-hero leading-[1.15]!">Their names are on the list. Yours is next.</h1>
             <p className="mt-6 max-w-[520px] t-hero-lead text-text-white/90">
-              Offline, online and recorded classes with personal mentoring and 500+ mindmaps.
+              UPSC and OPSC coaching with Prelims, Mains and Interview guidance, in offline, online and hybrid modes.
             </p>
           </div>
           <div className="flex flex-col gap-4 md:items-end">
-            <p className="flex items-baseline gap-2"><span className="t-stat">800+</span><span className="t-copy text-text-white/80">Students placed</span></p>
+            <p className="flex items-baseline gap-2"><span className="t-stat">1200 hrs</span><span className="t-copy text-text-white/80">Detailed course plan</span></p>
             <ButtonLink href="#counselling" variant="secondary" size="medium">Book Free Counselling</ButtonLink>
           </div>
         </div>

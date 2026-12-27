@@ -1,5 +1,5 @@
 export interface Batch { id: string; startDate: string; mode: "Offline" | "Online" | "Hybrid"; seatsLeft: number }
-export interface Course { id: string; title: string; exam: string; summary: string; feeINR: number; duration: string; highlights: string[]; batches: Batch[]; featured?: boolean }
+export interface Course { id: string; title: string; exam: string; summary: string; duration: string; highlights: string[]; featured?: boolean }
 export interface Faculty { id: string; name: string; role: string; bio: string; photoUrl: string }
 export interface Achiever { id: string; name: string; exam: string; photoUrl: string }
 export interface Topper { id: string; name: string; rank: number; year: number; quote: string; youtubeId: string }

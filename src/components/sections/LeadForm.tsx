@@ -48,7 +48,7 @@ export function LeadForm({ options }: { options: string[] }) {
         {errors.course && <p role="alert" className="mt-1.5 t-small text-text-error-primary">{errors.course}</p>}
       </div>
       {failure && <p role="alert" className="t-copy text-text-error-primary">{failure}</p>}
-      <Button type="submit" isDisabled={busy} disabled={busy}>{busy ? "Booking…" : "Book my session"}</Button>
+      <Button type="submit" disabled={busy}>{busy ? "Booking…" : "Book my session"}</Button>
     </form>
   );
 }
