@@ -23,7 +23,7 @@ export function Navbar() {
         <ButtonLink
           href="#counselling"
           size="medium"
-          className="h-10 shrink-0 px-4 py-2 text-sm sm:h-11 sm:px-5 sm:py-2.5"
+          className="h-10 shrink-0 px-4 py-2 text-sm sm:h-11 sm:px-5 sm:py-2.5 bg-accent-500 text-white hover:bg-accent-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2"
         >
           Book a Demo class
         </ButtonLink>

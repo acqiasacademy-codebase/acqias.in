@@ -24,37 +24,87 @@ function Person({ item }: { item: Testimonial }) {
 }
 
 function StoryCard({ item, index }: { item: Testimonial; index: number }) {
-  const isVideo = item.kind === "video" || Boolean(item.videoId);
-  const Video = () => {
-    const [playing, setPlaying] = useState(false);
-    return playing && item.videoId ? (
-      <iframe className="absolute inset-0 z-20 size-full" title={`Video testimonial from ${item.studentName}`} allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(item.videoId)}?autoplay=1&rel=0`} />
-    ) : (
-      <>
-        {item.photoUrl ? <Image src={item.photoUrl} alt="" fill sizes="(min-width: 700px) 370px, 82vw" className="object-cover" /> : <div aria-hidden className="absolute inset-0"><ProfilePlaceholder variant="student" index={index + 1} className="size-full" /></div>}
-        <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#101820]/90 via-[#101820]/15 to-transparent" />
-        <div className="relative z-10 flex flex-1 flex-col items-center justify-between p-6 text-white">
-          <span />
-          <button type="button" disabled={!item.videoId} onClick={() => setPlaying(true)} aria-label={`Play video testimonial from ${item.studentName}`} className="grid size-16 place-items-center rounded-full bg-white text-[#17212b] transition-colors hover:bg-[#eef2ef] disabled:cursor-default">
-            <RiPlayFill aria-hidden className="ml-0.5 size-7" />
-          </button>
-          <div className="w-full"><p className="text-sm font-bold">Student video testimonial</p><p className="mt-1 text-xs text-white/85">{item.studentName} · {item.detail}</p></div>
-        </div>
-      </>
+  const isVideo = item.kind === "video" || Boolean(item.videoId || item.videoUrl);
+  const [playing, setPlaying] = useState(false);
+
+  if (isVideo && playing && item.videoUrl) {
+    return (
+      <li data-story-card className={cardBase}>
+        <video
+          className="absolute inset-0 z-20 size-full bg-black object-contain"
+          src={item.videoUrl}
+          poster={item.videoPoster || item.photoUrl}
+          controls
+          autoPlay
+          playsInline
+          preload="metadata"
+          aria-label={`Video testimonial from ${item.studentName}`}
+          onEnded={() => setPlaying(false)}
+        />
+      </li>
     );
-  };
+  }
+
+  if (isVideo && playing && item.videoId) {
+    return (
+      <li data-story-card className={cardBase}>
+        <iframe
+          className="absolute inset-0 z-20 size-full"
+          title={`Video testimonial from ${item.studentName}`}
+          allow="autoplay; encrypted-media; picture-in-picture"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allowFullScreen
+          src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(item.videoId)}?autoplay=1&rel=0`}
+        />
+      </li>
+    );
+  }
 
   return (
     <li data-story-card className={cardBase}>
-      {isVideo ? <Video /> : <div className="flex h-full flex-col p-6 sm:p-8">
-        <span aria-hidden className="text-[58px] font-semibold leading-[0.72] text-yellow-500">“</span>
-        <blockquote className="mt-9 max-w-[34ch] text-[clamp(20px,1.7vw,27px)] font-medium leading-[1.38] tracking-[-0.03em] text-text-primary">{item.text || "Add an approved student quote here."}</blockquote>
-        <div className="mt-auto pt-8"><Person item={item} /></div>
-      </div>}
+      {isVideo ? (
+        <>
+          {item.videoPoster || item.photoUrl ? (
+            <Image
+              src={item.videoPoster || item.photoUrl || ""}
+              alt=""
+              fill
+              sizes="(min-width: 700px) 370px, 82vw"
+              className="object-cover"
+            />
+          ) : (
+            <div aria-hidden className="absolute inset-0">
+              <ProfilePlaceholder variant="student" index={index + 1} className="size-full" />
+            </div>
+          )}
+          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#101820]/90 via-[#101820]/15 to-transparent" />
+          <div className="relative z-10 flex flex-1 flex-col items-center justify-between p-6 text-white">
+            <span />
+            <button
+              type="button"
+              disabled={!item.videoUrl && !item.videoId}
+              onClick={() => setPlaying(true)}
+              aria-label={`Play video testimonial from ${item.studentName}`}
+              className="grid size-16 place-items-center rounded-full bg-white text-[#17212b] transition-colors hover:bg-[#eef2ef] disabled:cursor-default"
+            >
+              <RiPlayFill aria-hidden className="ml-0.5 size-7" />
+            </button>
+            <div className="w-full">
+              <p className="text-sm font-bold">Student video testimonial</p>
+              <p className="mt-1 text-xs text-white/85">{item.studentName} · {item.detail}</p>
+            </div>
+          </div>
+        </>
+      ) : (
+        <div className="flex h-full flex-col p-6 sm:p-8">
+          <span aria-hidden className="text-[58px] font-semibold leading-[0.72] text-yellow-500">“</span>
+          <blockquote className="mt-9 max-w-[34ch] text-[clamp(20px,1.7vw,27px)] font-medium leading-[1.38] tracking-[-0.03em] text-text-primary">{item.text || "Add an approved student quote here."}</blockquote>
+          <div className="mt-auto pt-8"><Person item={item} /></div>
+        </div>
+      )}
     </li>
   );
 }
-
 
 export function Stories({ items }: { items: Testimonial[] }) {
   const trackRef = useRef<HTMLUListElement>(null);

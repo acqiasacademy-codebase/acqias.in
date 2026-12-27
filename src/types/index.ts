@@ -34,7 +34,11 @@ export interface Testimonial {
   detail: string;
   /** Approved written feedback. Keep empty until a real quote is supplied. */
   text?: string;
-  /** YouTube video ID; omit until an approved testimonial video is supplied. */
+  /** Local video path from /public, e.g. /media/testimonials/student-02.mp4. */
+  videoUrl?: string;
+  /** Optional poster/thumbnail path from /public for a video testimonial. */
+  videoPoster?: string;
+  /** Optional YouTube video ID for hosted testimonials. */
   videoId?: string;
   /** Optional approved local portrait path from /public. */
   photoUrl?: string;

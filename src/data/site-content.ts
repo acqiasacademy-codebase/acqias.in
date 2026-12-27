@@ -114,7 +114,13 @@ export const testimonials: Testimonial[] = [
     detail: "OCS course / batch",
     text: "Add the student's approved feedback here.",
   },
-  { id: "story-02", kind: "video", studentName: "Student name 02", detail: "OCS course / batch" },
+  {
+    id: "story-02",
+    kind: "video",
+    studentName: "Student name 02",
+    detail: "OCS course / batch",
+    videoUrl: "/media/testimonials/student-02.mp4",
+  },
   {
     id: "story-03",
     kind: "quote",
@@ -122,7 +128,13 @@ export const testimonials: Testimonial[] = [
     detail: "OCS course / batch",
     text: "Add the student's approved feedback here.",
   },
-  { id: "story-04", kind: "video", studentName: "Student name 04", detail: "OCS course / batch" },
+  {
+    id: "story-04",
+    kind: "video",
+    studentName: "Student name 04",
+    detail: "OCS course / batch",
+    videoUrl: "/media/testimonials/student-04.mp4",
+  },
   {
     id: "story-05",
     kind: "quote",
