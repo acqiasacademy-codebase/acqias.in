@@ -67,43 +67,195 @@ export const courses: Course[] = [
   },
 ];
 
-/** Replace placeholder entries with verified student results and approved portraits. */
-export const students: StudentProfile[] = Array.from({ length: 18 }, (_, index) => {
-  const number = String(index + 1).padStart(2, "0");
-  return {
-    id: `student-${number}`,
-    name: `Student ${number}`,
-    exam: "Add verified OCS result details",
-  };
-});
+export const students: StudentProfile[] = [
+  {
+    id: "student-001",
+    name: "Tulasi Meher",
+    exam: "OCS 2021 / Rank 46",
+    photoUrl: "/images/students/student-001.png",
+  },
+  {
+    id: "student-002",
+    name: "Debasish Jena",
+    exam: "OCS 2021 / Rank 195",
+    photoUrl: "/images/students/student-002.png",
+  },
+  {
+    id: "student-003",
+    name: "Siddharth K. Behera",
+    exam: "OCS 2021 / Rank 140",
+    photoUrl: "/images/students/student-003.png",
+  },
+  {
+    id: "student-004",
+    name: "Subhashree Jena",
+    exam: "OCS 2021 / Rank 113",
+    photoUrl: "/images/students/student-004.png",
+  },
+  {
+    id: "student-005",
+    name: "Ashajyoti Sahu",
+    exam: "OCS 2021 / Rank 62",
+    photoUrl: "/images/students/student-005.png",
+  },
+  {
+    id: "student-006",
+    name: "Shipra P. Bal",
+    exam: "OCS 2022 / Rank 54",
+    photoUrl: "/images/students/student-006.png",
+  },
+  {
+    id: "student-007",
+    name: "Pratima Nayak",
+    exam: "OCS 2022 / Rank 17",
+    photoUrl: "/images/students/student-007.png",
+  },
+  {
+    id: "student-008",
+    name: "Prachi Pratyusita",
+    exam: "OCS 2022 / Rank 147",
+    photoUrl: "/images/students/student-008.png",
+  },
+  {
+    id: "student-009",
+    name: "Chiranjibee Sahu",
+    exam: "OCS 2022 / Rank 49",
+    photoUrl: "/images/students/student-009.png",
+  },
+  {
+    id: "student-010",
+    name: "Banditap Riyadarshinee",
+    exam: "OCS 2022 / Rank 127",
+    photoUrl: "/images/students/student-010.png",
+  },
+  {
+    id: "student-011",
+    name: "Priyanshu Panda",
+    exam: "OCS 2023 / Rank 84",
+    photoUrl: "/images/students/student-011.png",
+  },
+  {
+    id: "student-012",
+    name: "Monalisha Rout",
+    exam: "OCS 2023 / Rank 72",
+    photoUrl: "/images/students/student-012.png",
+  },
+  {
+    id: "student-013",
+    name: "Chinmay K. Panda",
+    exam: "OCS 2023 / Rank 161",
+    photoUrl: "/images/students/student-013.png",
+  },
+  {
+    id: "student-014",
+    name: "Balaram Sahu",
+    exam: "OCS 2023 / Rank 140",
+    photoUrl: "/images/students/student-014.png",
+  },
+  {
+    id: "student-015",
+    name: "Aseema Anwesa",
+    exam: "OCS 2023 / Rank 18",
+    photoUrl: "/images/students/student-015.png",
+  },
+  {
+    id: "student-016",
+    name: "Aditya Singhdeo",
+    exam: "OCS 2024 / Rank 53",
+    photoUrl: "/images/students/student-016.png",
+  },
+  {
+    id: "student-017",
+    name: "SR Rutik",
+    exam: "OCS 2024 / Rank 35",
+    photoUrl: "/images/students/student-017.png",
+  },
+  {
+    id: "student-018",
+    name: "Om Prakash Sahoo",
+    exam: "OCS 2024 / Rank 14",
+    photoUrl: "/images/students/student-018.png",
+  },
+  {
+    id: "student-019",
+    name: "Prangya R. Sahoo",
+    exam: "OCS 2024 / Rank 60",
+    photoUrl: "/images/students/student-019.jpg",
+  },
+  {
+    id: "student-020",
+    name: "Dr. Anil Kumar",
+    exam: "OCS 2024 / Rank 11",
+    photoUrl: "/images/students/student-020.jpg",
+  },
+];
 
-/** Replace these entries with verified faculty biographies and approved portraits. */
 export const faculty: FacultyProfile[] = [
   {
     id: "faculty-01",
-    name: "Faculty name 01",
-    role: "Subject / expertise",
-    bio: "Add a concise, verified faculty profile before launch.",
+    name: "Pramod Padhi",
+    role: "Political Science (PSIR) & Public Administration",
+    bio: "Brings 30 years of experience, specialising in Political Science and International Relations (PSIR) and Public Administration Optional.",
+    photoUrl: "/images/faculty/faculty-01.jpeg",
   },
   {
     id: "faculty-02",
-    name: "Faculty name 02",
-    role: "Subject / expertise",
-    bio: "Add a concise, verified faculty profile before launch.",
+    name: "S K Rout",
+    role: "Political Science (PSIR), Public Administration, Indian Polity & Ethics",
+    bio: "Has 15 years of teaching experience, with expertise in Political Science and International Relations, Public Administration, Indian Polity and Ethics.",
+    photoUrl: "/images/faculty/faculty-02.png",
   },
   {
     id: "faculty-03",
-    name: "Faculty name 03",
-    role: "Subject / expertise",
-    bio: "Add a concise, verified faculty profile before launch.",
+    name: "S S Hazra",
+    role: "Geography, Geography Optional, Environment & Ecology",
+    bio: "Has 10 years of experience in teaching, specialising in Geography, Geography Optional, Environment and Ecology.",
+    photoUrl: "/images/faculty/faculty-03.png",
   },
   {
     id: "faculty-04",
-    name: "Faculty name 04",
-    role: "Subject / expertise",
-    bio: "Add a concise, verified faculty profile before launch.",
+    name: "Dr G Naga Sridhar",
+    role: "History, Culture & Economy",
+    bio: "Has 27 years of experience and holds a Ph.D. in Economic History from the Central University of Hyderabad. A former professor at the Central Universities of Hyderabad and Karnataka, he is a university gold medallist and author of two history books and over 5,000 articles.",
+    photoUrl: "/images/faculty/faculty-04.jpeg",
+  },
+  {
+    id: "faculty-05",
+    name: "Ankit Kumar",
+    role: "Geography, Geography Optional, Ethics, Governance, Economics & Essay Writing",
+    bio: "Brings over 15 years of experience. Founder of Aspire IAS and founding member of ACQ IAS PRO, he has authored seven UPSC books, mentored over 50,000 students and contributed to more than 480 UPSC results, including IAS, IFS and IPS selections.",
+    photoUrl: "/images/faculty/faculty-05.jpeg",
+  },
+  {
+    id: "faculty-06",
+    name: "Y. Janardhan Reddy",
+    role: "Science & Technology, Social Issues & Sociology",
+    bio: "With 11 years of experience, has taught Science and Technology and Social Issues at Telangana study circles and institutions including R.C. Reddy IAS Study Circle, Amigos IAS and Analog IAS. Holds an M.Tech from NIT Calicut and a B.Tech from JNTU.",
+    photoUrl: "/images/faculty/faculty-06.jpeg",
+  },
+  {
+    id: "faculty-07",
+    name: "Adnan Uddin",
+    role: "Political Science (PSIR) & Indian Polity",
+    bio: "Has 11 years of experience. Has taught International Relations and Current Affairs at CSB IAS Academy, Political Science at KP's 21st Century IAS Academy, and PSIR and Indian Polity at Amigos IAS. Also has experience as a freelance writer.",
+    photoUrl: "/images/faculty/faculty-07.jpeg",
+  },
+  {
+    id: "faculty-08",
+    name: "Manoj Kumar",
+    role: "CSAT, Mathematics & Reasoning",
+    bio: "Has 10 years of experience, with expertise in CSAT, Mathematics and Reasoning.",
+    photoUrl: "/images/faculty/faculty-08.png",
+  },
+  {
+    id: "faculty-09",
+    name: "Ashok Mohan",
+    role: "Public Administration",
+    bio: "Has 10 years of experience, specialising in Public Administration.",
+    photoUrl: "/images/faculty/faculty-09.jpeg",
   },
 ];
+
 
 /** Add only approved quotes, names and video IDs before publishing testimonials. */
 export const testimonials: Testimonial[] = [

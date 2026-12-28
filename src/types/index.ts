@@ -8,21 +8,19 @@ export interface Course {
   featured?: boolean;
 }
 
-
 export interface StudentProfile {
   id: string;
   name: string;
   exam: string;
-  /** Optional approved portrait path from /public. */
   photoUrl?: string;
 }
+
 
 export interface FacultyProfile {
   id: string;
   name: string;
   role: string;
   bio: string;
-  /** Optional approved portrait path from /public. */
   photoUrl?: string;
 }
 

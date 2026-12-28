@@ -9,7 +9,7 @@ import {
 } from "react-icons/fa6";
 
 import logo from "@/assets/logo.png";
-import rathYatraArtwork from "@/assets/footer-rath-yatra.webp";
+import studentsArtwork from "@/assets/footer-students.jpg";
 import { site } from "@/lib/site";
 
 const exploreLinks = [
@@ -61,7 +61,7 @@ export function Footer() {
   return (
     <footer
       aria-label={`${site.name} footer`}
-      className="w-full overflow-hidden"
+      className="w-full overflow-hidden bg-[#f5f5f2]"
     >
       <div className="container-content">
 
@@ -70,7 +70,6 @@ export function Footer() {
 
           {/* Brand */}
           <div className="flex min-w-0 flex-col items-start sm:col-span-2 lg:col-span-5">
-
             <a
               href="#main"
               aria-label={`${site.name} - Back to top`}
@@ -98,30 +97,25 @@ export function Footer() {
                 className="mt-6 flex items-center gap-3"
                 aria-label={`${site.name} social media profiles`}
               >
-                {socialProfiles.map(
-                  ({ label: name, href, Icon, color }) => (
-                    <li key={name}>
-                      <a
-                        href={href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={name}
-                        className={`inline-flex size-10 items-center justify-center rounded-full bg-white ${color} ${focus}`}
-                      >
-                        <Icon size={17} aria-hidden="true" />
-                      </a>
-                    </li>
-                  )
-                )}
+                {socialProfiles.map(({ label: name, href, Icon, color }) => (
+                  <li key={name}>
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={name}
+                      className={`inline-flex size-10 items-center justify-center rounded-full bg-white ${color} ${focus}`}
+                    >
+                      <Icon size={17} aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
               </ul>
             )}
           </div>
 
           {/* Explore */}
-          <nav
-            aria-labelledby="footer-explore"
-            className="lg:col-span-3"
-          >
+          <nav aria-labelledby="footer-explore" className="lg:col-span-3">
             <h2 id="footer-explore" className={label}>
               Explore
             </h2>
@@ -134,7 +128,6 @@ export function Footer() {
                     className={`group inline-flex items-center gap-2 text-sm font-medium text-text-primary ${textLink}`}
                   >
                     {text}
-
                     <FaArrowUp
                       size={10}
                       aria-hidden="true"
@@ -148,31 +141,20 @@ export function Footer() {
 
           {/* Contact */}
           <div className="lg:col-span-4">
-
-            <h2 className={label}>
-              Contact us
-            </h2>
+            <h2 className={label}>Contact us</h2>
 
             <address className="mt-5 not-italic">
               <dl className="space-y-4 text-sm leading-7">
 
                 {/* Address */}
                 <div className="grid grid-cols-[5.5rem_1fr] gap-4">
-                  <dt className="text-text-secondary">
-                    Address
-                  </dt>
-
-                  <dd className="text-text-primary">
-                    {site.address}
-                  </dd>
+                  <dt className="text-text-secondary">Address</dt>
+                  <dd className="text-text-primary">{site.address}</dd>
                 </div>
 
                 {/* Phone */}
                 <div className="grid grid-cols-[5.5rem_1fr] gap-4">
-                  <dt className="text-text-secondary">
-                    Phone
-                  </dt>
-
+                  <dt className="text-text-secondary">Phone</dt>
                   <dd className="flex flex-col text-text-primary">
                     {phoneNumbers.map((phone, index) => (
                       <a
@@ -188,15 +170,9 @@ export function Footer() {
 
                 {/* Email */}
                 <div className="grid grid-cols-[5.5rem_1fr] gap-4">
-                  <dt className="text-text-secondary">
-                    Email
-                  </dt>
-
+                  <dt className="text-text-secondary">Email</dt>
                   <dd className="min-w-0 break-words text-text-primary">
-                    <a
-                      href={`mailto:${site.email}`}
-                      className={textLink}
-                    >
+                    <a href={`mailto:${site.email}`} className={textLink}>
                       {site.email}
                     </a>
                   </dd>
@@ -209,7 +185,6 @@ export function Footer() {
 
         {/* Legal bar */}
         <div className="flex flex-col gap-5 py-6 sm:flex-row sm:items-center sm:justify-between">
-
           <p className="text-xs leading-5 text-text-secondary">
             © {new Date().getFullYear()} {site.name}. All rights reserved.
           </p>
@@ -224,23 +199,29 @@ export function Footer() {
               <FaArrowUp size={13} aria-hidden="true" />
             </span>
           </a>
-
         </div>
       </div>
 
-      {/* Full-width Rath Yatra artwork */}
-      <div className="relative isolate h-[clamp(210px,36vw,520px)] w-full overflow-hidden">
+      {/* Full-width student artwork with seamless blending */}
+      <div className="relative isolate w-full overflow-hidden bg-[#f5f5f2]">
 
+        {/* Student illustration */}
         <Image
-          src={rathYatraArtwork}
-          alt="Watercolour illustration of Jagannath Puri Rath Yatra, featuring the three decorated chariots, Jagannath Temple and devotees."
-          fill
+          src={studentsArtwork}
+          alt="A group of Indian civil-services aspirants standing together with study materials for UPSC, OCS, OAS and other competitive examinations."
+          width={2048}
+          height={695}
           sizes="100vw"
           placeholder="blur"
-          className="select-none object-cover object-[50%_58%]"
+          className="block h-auto w-full select-none"
           draggable={false}
+          style={{
+            maskImage:
+              "linear-gradient(to bottom, transparent 0%, black 16%, black 100%)",
+            WebkitMaskImage:
+              "linear-gradient(to bottom, transparent 0%, black 16%, black 100%)",
+          }}
         />
-
       </div>
     </footer>
   );
