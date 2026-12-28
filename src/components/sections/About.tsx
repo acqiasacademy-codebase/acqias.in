@@ -21,7 +21,7 @@ export function About() {
   return (
     <Section
       id="about"
-      title="About ACQ IAS Academy"
+      title="About ACQ IAS"
       intro="ACQ IAS Academy provides need-based guidance for the OCS examination, with experienced faculty and support through Prelims, Mains and Interview."
     >
       {/* Brand blue is set once here. Point --color-brand at your own token. */}
@@ -51,7 +51,7 @@ export function About() {
 
         <figure data-reveal className={`${surface} relative min-h-[300px] overflow-hidden sm:min-h-[340px] lg:col-span-5 lg:min-h-[380px]`}>
           <Image
-            src="/images/about-academy.jpg"
+            src="/images/about-academy.jpeg"
             alt="ACQ IAS Academy building in Jayadev Vihar, Bhubaneswar"
             fill
             sizes="(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 100vw"

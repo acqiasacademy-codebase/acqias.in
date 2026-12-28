@@ -15,10 +15,10 @@ const day: readonly DaySegment[] = [
 const tile = "flex min-h-[190px] flex-col justify-between rounded-card border border-border-button-default bg-background-primary-default card-pad sm:min-h-[210px]";
 const chip = (IconComponent: Icon) => <span aria-hidden className="grid size-10 place-items-center rounded-full bg-background-secondary-default text-accent-600 sm:size-11"><IconComponent className="size-5" /></span>;
 const small: { icon: Icon; title: string; text: string }[] = [
-  { icon: RiUserStarLine, title: "Mentors and experts", text: "Regular mentorship, a trained counselling team and exam stress sessions." },
-  { icon: RiBookOpenLine, title: "Smart classrooms and library", text: "Central AC classrooms, a reading room, books, magazines and newspapers." },
+  { icon: RiUserStarLine, title: "Mentors & experts", text: "Regular mentorship, a trained counselling team and exam stress sessions." },
+  { icon: RiBookOpenLine, title: "Smart rooms & library", text: "Central AC classrooms, a reading room, books, magazines and newspapers." },
   { icon: RiParentLine, title: "Parents kept informed", text: "Daily feedback and regular parent-teacher meetings." },
-  { icon: RiHotelBedLine, title: "Hostel and scholarships", text: "Hostel for outstation boys and girls, and scholarships for meritorious students." },
+  { icon: RiHotelBedLine, title: "Hostel & scholarships", text: "Hostel for outstation boys and girls, and scholarships for meritorious students." },
 ];
 
 export function WhyUs() {

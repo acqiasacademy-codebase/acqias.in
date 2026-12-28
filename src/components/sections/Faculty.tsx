@@ -222,7 +222,7 @@ export function Faculty({ faculty }: { faculty: FacultyProfile[] }) {
               type="button"
               onClick={() => step(1)}
               aria-label="Next faculty member"
-              className="flex size-11 items-center justify-center rounded-full bg-background-inverted text-text-inverted transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary focus-visible:ring-offset-2"
+              className="flex size-11 items-center justify-center rounded-full border border-border-button-default text-text-primary transition-colors hover:bg-background-secondary-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary focus-visible:ring-offset-2"
             >
               <RiArrowRightLine size={19} />
             </button>
