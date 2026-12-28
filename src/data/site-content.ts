@@ -196,13 +196,13 @@ export const faculty: FacultyProfile[] = [
     name: "Pramod Padhi",
     role: "Political Science (PSIR) & Public Administration",
     bio: "Brings 30 years of experience, specialising in Political Science and International Relations (PSIR) and Public Administration Optional.",
-    photoUrl: "/images/faculty/faculty-01.jpeg",
+    photoUrl: "/images/faculty/faculty-01.png",
   },
   {
     id: "faculty-02",
     name: "S K Rout",
     role: "Political Science (PSIR), Public Administration, Indian Polity & Ethics",
-    bio: "Has 15 years of teaching experience, with expertise in Political Science and International Relations, Public Administration, Indian Polity and Ethics.",
+    bio: "Has 20 years of teaching experience, with expertise in Political Science and International Relations, Public Administration, Indian Polity and Ethics.",
     photoUrl: "/images/faculty/faculty-02.png",
   },
   {
@@ -256,45 +256,67 @@ export const faculty: FacultyProfile[] = [
   },
 ];
 
-
-/** Add only approved quotes, names and video IDs before publishing testimonials. */
 export const testimonials: Testimonial[] = [
   {
     id: "story-01",
     kind: "quote",
-    studentName: "Student name 01",
-    detail: "OCS course / batch",
-    text: "Add the student's approved feedback here.",
+    studentName: "Chiranjibee Sahu",
+    detail: "OCS 2022 · Rank 49",
+    text: "ACQ IAS provided excellent academic guidance and support, helping me secure Rank 49 in OCS 2022 and AIR 51 in GATE.",
   },
   {
     id: "story-02",
     kind: "video",
-    studentName: "Student name 02",
-    detail: "OCS course / batch",
+    studentName: "Kiran Kumar",
+    detail: "OCS · 2022 Batch",
     videoUrl: "/media/testimonials/student-02.mp4",
   },
   {
     id: "story-03",
     kind: "quote",
-    studentName: "Student name 03",
-    detail: "OCS course / batch",
-    text: "Add the student's approved feedback here.",
+    studentName: "Shipra Priyadarshini Bal",
+    detail: "OCS 2022 · Rank 54",
+    text: "The guidance and support from ACQ IAS helped me secure Rank 12 in WEO and Rank 54 in OCS 2022.",
   },
   {
     id: "story-04",
     kind: "video",
-    studentName: "Student name 04",
-    detail: "OCS course / batch",
+    studentName: "Arman Lakra",
+    detail: "OCS · 2022 Batch",
     videoUrl: "/media/testimonials/student-04.mp4",
   },
   {
     id: "story-05",
     kind: "quote",
-    studentName: "Student name 05",
-    detail: "OCS course / batch",
-    text: "Add the student's approved feedback here.",
+    studentName: "Pratima Nayak",
+    detail: "OCS 2022 · Rank 17",
+    text: "The ACQ IAS Academy and expert guidance helped me secure Rank 17 in OCS 2022.",
+  },
+  {
+    id: "story-06",
+    kind: "quote",
+    studentName: "Debasish Swain",
+    detail: "OCS 2022 · Rank 228",
+    text: "ACQ IAS teachers, study materials and support helped me secure Rank 228 in my first OCS attempt.",
+  },
+  {
+    id: "story-07",
+    kind: "quote",
+    studentName: "Prachi Pratyusita Rout",
+    detail: "OCS 2022 · Rank 147",
+    text: "ACQ IAS interview guidance helped me secure Rank 147 in OCS 2022 and appear for UPSC Mains 2023.",
+  },
+  {
+    id: "story-08",
+    kind: "video",
+    studentName: "Biswajit Marandi",
+    detail: "OCS · 2022 Batch",
+    videoUrl: "/media/testimonials/student-08.mp4",
   },
 ];
+
+
+
 
 export const faqs: [question: string, answer: string][] = [
   [
