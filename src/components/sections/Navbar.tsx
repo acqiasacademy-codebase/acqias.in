@@ -15,8 +15,9 @@ export function Navbar() {
           <Image
             src={logo}
             alt={site.name}
-            priority
-            sizes="(max-width: 639px) 124px, 140px"
+            loading="eager"
+            fetchPriority="low"
+            sizes="(min-width: 768px) 137px, (min-width: 640px) 124px, 112px"
             className="h-9 w-auto sm:h-10 md:h-11"
           />
         </a>

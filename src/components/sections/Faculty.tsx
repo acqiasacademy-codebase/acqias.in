@@ -50,6 +50,19 @@ function getOffsets(count: number) {
 const pad = (value: number) =>
   String(value).padStart(2, "0");
 
+/** Match the fluid faculty grid so the browser requests the right image width. */
+function getPortraitSizes(total: number, isActive: boolean): string {
+  const columnCount = Math.min(Math.max(total, 1), 4);
+  const totalFractions = 1.55 + columnCount - 1;
+  const columnFraction = (isActive ? 1.55 : 1) / totalFractions;
+  const desktopVw = Math.round(columnFraction * 92);
+  const desktopPixels = Math.round(columnFraction * 1216);
+
+  return isActive
+    ? `(min-width: 1280px) ${desktopPixels}px, (min-width: 768px) ${desktopVw}vw, 92vw`
+    : `(min-width: 1280px) ${desktopPixels}px, (min-width: 768px) ${desktopVw}vw, 0px`;
+}
+
 /**
  * Faculty portrait.
  * Uses the real photograph or initials as fallback.
@@ -57,22 +70,23 @@ const pad = (value: number) =>
 function Portrait({
   member,
   isActive,
+  total,
 }: {
   member: FacultyProfile;
   isActive: boolean;
+  total: number;
 }) {
-  if (member.photoUrl) {
+  const [imageFailed, setImageFailed] = useState(false);
+
+  if (member.photoUrl && !imageFailed) {
     return (
       <Image
         src={member.photoUrl}
         alt={isActive ? member.name : ""}
         fill
-        sizes={
-          isActive
-            ? "(min-width: 768px) 34vw, 92vw"
-            : "(min-width: 768px) 20vw, 0px"
-        }
+        sizes={getPortraitSizes(total, isActive)}
         className="object-cover object-top"
+        onError={() => setImageFailed(true)}
       />
     );
   }
@@ -485,18 +499,21 @@ export function Faculty({
                   <Portrait
                     member={member}
                     isActive={isActive}
+                    total={total}
                   />
                 </span>
 
                 {/* Previous portrait crossfade */}
                 {leaving?.member ? (
                   <span
+                    key={leaving.member.id}
                     data-faculty-leaving
                     className="absolute inset-0 z-[1] block"
                   >
                     <Portrait
                       member={leaving.member}
                       isActive={isActive}
+                      total={total}
                     />
                   </span>
                 ) : null}
@@ -505,7 +522,7 @@ export function Faculty({
               {/* Name label for non-selected portraits */}
               {!isActive ? (
                 <span className="absolute inset-x-2.5 bottom-2.5 z-[2] hidden md:block">
-                  <span className="inline-block max-w-full truncate rounded-full bg-background-inverted px-3 py-1 text-xs font-semibold text-text-inverted opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
+                  <span className="inline-block max-w-full truncate rounded-full bg-text-primary px-3 py-1 text-xs font-semibold text-text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
                     {member.name}
                   </span>
                 </span>

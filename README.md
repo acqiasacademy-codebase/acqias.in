@@ -52,8 +52,8 @@ Set `NEXT_PUBLIC_SITE_URL` to the exact canonical production origin. It is used 
 - Course descriptions and FAQs are aligned with the ACQ IAS brochure supplied for this project and focus on the Odisha Civil Services (OCS) examination.
 - Edit `src/data/site-content.ts` to replace student, faculty and testimonial placeholders. Publish names, results, photographs, quotes and videos only after verification and consent.
 - Confirm the address, both phone numbers (including the secondary placeholder in `src/lib/site.ts`), email, WhatsApp destination and social profile URLs before launch.
-- The hero and About section reference the existing academy-building image on `acqias.com`. Confirm reuse rights or replace it with an approved local asset.
-- Anime.js 4 handles the hero entrance, viewport reveals, faculty profile transitions and student marquee. Animations are scoped and reverted on cleanup; reduced-motion preferences are respected.
+- The hero poster and About section use the optimized local WebP academy-building image at `public/images/about-academy.webp`. Confirm image reuse rights before production.
+- Anime.js 4 handles the hero entrance, viewport reveals, faculty profile transitions and student marquee. Animations are scoped and reverted on cleanup; reduced-motion preferences are respected. The hero MP4 is deferred until after the page load and is not requested for reduced-motion, data-saving or very slow-network visitors. Testimonial preview videos also pause for reduced-motion/data-saving preferences and when their cards are not visible.
 - Cards intentionally have no hover lift or scale animation. The student marquee becomes manually scrollable when reduced motion is enabled.
 
 ## Before production

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { animate, createScope, utils } from "animejs";
 import type { StudentProfile } from "@/types";
@@ -25,6 +25,41 @@ function getInitials(name: string): string {
     .join("");
 
   return initials || "?";
+}
+
+/** Show initials when a remote student portrait cannot be loaded. */
+function StudentPortrait({
+  student,
+  duplicate,
+}: {
+  student: StudentProfile;
+  duplicate: boolean;
+}) {
+  const [imageFailed, setImageFailed] = useState(false);
+
+  if (student.photoUrl && !imageFailed) {
+    return (
+      <Image
+        src={student.photoUrl}
+        alt={duplicate ? "" : `${student.name} portrait`}
+        fill
+        sizes="(min-width: 1748px) 166px, (min-width: 1222px) 9.5vw, 116px"
+        className="object-cover"
+        onError={() => setImageFailed(true)}
+      />
+    );
+  }
+
+  return (
+    <div
+      aria-hidden="true"
+      className="flex h-full w-full items-center justify-center bg-background-secondary-default"
+    >
+      <span className="text-3xl font-semibold tracking-wide text-text-secondary sm:text-4xl">
+        {getInitials(student.name)}
+      </span>
+    </div>
+  );
 }
 
 /**
@@ -66,27 +101,7 @@ function StudentRow({
             >
               {/* Student photograph */}
               <div className="relative aspect-[4/5] overflow-hidden rounded-[18px] bg-background-secondary-default">
-                {student.photoUrl ? (
-                  <Image
-                    src={student.photoUrl}
-                    alt={
-                      duplicate ? "" : `${student.name} portrait`
-                    }
-                    fill
-                    sizes="(min-width: 1280px) 166px, (min-width: 640px) 9.5vw, 116px"
-                    className="object-cover"
-                  />
-                ) : (
-                  /* Initials fallback */
-                  <div
-                    aria-hidden="true"
-                    className="flex h-full w-full items-center justify-center bg-background-secondary-default"
-                  >
-                    <span className="text-3xl font-semibold tracking-wide text-text-secondary sm:text-4xl">
-                      {getInitials(student.name)}
-                    </span>
-                  </div>
-                )}
+<StudentPortrait student={student} duplicate={duplicate} />
               </div>
 
               {/* Student name */}

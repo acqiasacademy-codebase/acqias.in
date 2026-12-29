@@ -5,8 +5,9 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://acqias.com",
-  "frame-src 'self' https://youtube-nocookie.com",
+  "img-src 'self' data: blob: https://media.acqias.in https://i.ytimg.com",
+  "media-src 'self' https://media.acqias.in",
+  "frame-src 'self' https://www.youtube-nocookie.com",
   "frame-ancestors 'none'",
   "object-src 'none'",
   "base-uri 'self'",
@@ -19,13 +20,27 @@ const nextConfig = {
   turbopack: { root: fileURLToPath(new URL(".", import.meta.url)) },
   poweredByHeader: false,
   images: {
-    dangerouslyAllowLocalIP: true,
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "acqias.com",
-        pathname: "/public/**",
+        hostname: "media.acqias.in",
+        pathname: "/student-images/**",
+      },
+      {
+        protocol: "https",
+        hostname: "media.acqias.in",
+        pathname: "/faculty-images/**",
+      },
+      {
+        protocol: "https",
+        hostname: "media.acqias.in",
+        pathname: "/testimonials/**",
+      },
+      {
+        protocol: "https",
+        hostname: "i.ytimg.com",
+        pathname: "/vi/**",
       },
     ],
   },

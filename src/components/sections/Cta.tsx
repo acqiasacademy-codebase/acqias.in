@@ -16,15 +16,17 @@ export function Cta() {
             <p className="t-copy mt-2 text-text-secondary">Contact the academy directly for course and admission enquiries.</p>
             <div className="mt-6 grid gap-3">
               <ButtonLink
-                href="https://wa.me/919337918500"
+                href={`https://wa.me/${site.phone.replace(/\D/g, "")}`}
                 className="w-full !bg-[#25D366] !text-white hover:!bg-[#1DA851] active:!bg-[#128C7E] focus-visible:!ring-[#128C7E]"
                 leadingIcon={RiWhatsappLine}
               >
                 Chat on WhatsApp
               </ButtonLink>
               <ButtonLink href={`tel:${site.phone.replace(/\s/g, "")}`} variant="secondary" className="w-full" leadingIcon={RiPhoneLine}>Call {site.phone}</ButtonLink>
-              <a href="https://maps.google.com/?q=Quantum+Leap+Plot+No+96%2F3603+Jayadev+Vihar+Bhubaneswar+Odisha+751013" target="_blank" rel="noreferrer" className="t-copy inline-flex items-center gap-2 text-text-secondary transition-colors hover:text-text-primary">
-                 {site.address} <RiArrowRightUpLine aria-hidden className="size-5 shrink-0" />
+              <a href={`https://maps.google.com/?q=${encodeURIComponent(site.address)}`} target="_blank" rel="noopener noreferrer" className="t-copy inline-flex items-center gap-2 text-text-secondary transition-colors hover:text-text-primary">
+                <RiMapPinLine aria-hidden className="size-5 shrink-0" />
+                <span>{site.address}</span>
+                <RiArrowRightUpLine aria-hidden className="size-5 shrink-0" />
               </a>
             </div>
           </div>

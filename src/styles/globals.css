@@ -213,6 +213,23 @@
   overflow: hidden;
 }
 
+
+/* Static/reduced-motion visitors can scroll the original testimonials manually. */
+.story-marquee-viewport:has(> [data-marquee-ready="static"]) {
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+
+.story-marquee-viewport:has(> [data-marquee-ready="static"])::-webkit-scrollbar {
+  display: none;
+}
+
+.story-marquee-viewport:has(> [data-marquee-ready="static"]) [data-story-card][aria-hidden="true"] {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

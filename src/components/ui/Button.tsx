@@ -1,6 +1,5 @@
 import type {
   AnchorHTMLAttributes,
-  ButtonHTMLAttributes,
   ComponentType,
   ReactNode,
 } from "react";
@@ -22,11 +21,10 @@ type SharedButtonProps = {
   children?: ReactNode;
 };
 
-export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & SharedButtonProps;
 export type ButtonLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & SharedButtonProps;
 
 const baseClass =
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-sans text-sm font-semibold transition-colors duration-150 outline-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent-600 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none";
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-sans text-sm font-semibold transition-colors duration-150 outline-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent-600 motion-reduce:transition-none";
 
 const sizeClasses: Record<ButtonSize, string> = {
   medium: "h-9 px-3",
@@ -66,34 +64,6 @@ function ButtonContent({
       {!iconOnly && children != null ? <span>{children}</span> : null}
       {!iconOnly && Trailing ? <Trailing aria-hidden className="size-5 shrink-0" /> : null}
     </>
-  );
-}
-
-export function Button({
-  variant = "primary",
-  size = "medium",
-  iconOnly = false,
-  leadingIcon,
-  trailingIcon,
-  children,
-  className,
-  type = "button",
-  ...props
-}: ButtonProps) {
-  return (
-    <button
-      {...props}
-      type={type}
-      className={buttonClassName(variant, size, iconOnly, className)}
-    >
-      <ButtonContent
-        leadingIcon={leadingIcon}
-        trailingIcon={trailingIcon}
-        iconOnly={iconOnly}
-      >
-        {children}
-      </ButtonContent>
-    </button>
   );
 }
 

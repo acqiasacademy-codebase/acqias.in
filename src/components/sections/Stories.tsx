@@ -7,6 +7,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type FocusEvent,
 } from "react";
 import Image from "next/image";
 import { animate, createScope, utils } from "animejs";
@@ -20,6 +21,15 @@ const cardBase =
 
 const END_OF_VIDEO_DELAY_MS = 1500;
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+type NetworkConnection = EventTarget & {
+  effectiveType?: string;
+  saveData?: boolean;
+};
+
+type NavigatorWithConnection = Navigator & {
+  connection?: NetworkConnection;
+};
 
 function getCardKey(item: Testimonial, index: number) {
   return `${String(item.id)}-${index}`;
@@ -70,16 +80,29 @@ const VideoPreview = memo(function VideoPreview({
   paused: boolean;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [videoFailed, setVideoFailed] = useState(false);
+  const [videoPlaying, setVideoPlaying] = useState(false);
 
   useEffect(() => {
     const video = videoRef.current;
 
-    if (!video) return;
+    if (!video || videoFailed) return;
 
+    const motionQuery = window.matchMedia(REDUCED_MOTION_QUERY);
+    const connection = (navigator as NavigatorWithConnection).connection;
     let isVisible = false;
 
+    const canPlayMotion = () => {
+      const dataSaverEnabled = Boolean(connection?.saveData);
+      const verySlowNetwork = ["slow-2g", "2g"].includes(
+        connection?.effectiveType ?? "",
+      );
+
+      return !motionQuery.matches && !dataSaverEnabled && !verySlowNetwork;
+    };
+
     const syncPlayback = () => {
-      if (paused || !isVisible || document.hidden) {
+      if (paused || !isVisible || document.hidden || !canPlayMotion()) {
         video.pause();
         return;
       }
@@ -89,56 +112,72 @@ const VideoPreview = memo(function VideoPreview({
       });
     };
 
-    const observer = new IntersectionObserver(
-      (entries: IntersectionObserverEntry[]) => {
-        const entry = entries[0];
+    const observer =
+      typeof IntersectionObserver === "undefined"
+        ? null
+        : new IntersectionObserver(
+            (entries: IntersectionObserverEntry[]) => {
+              const entry = entries[0];
 
-        if (!entry) return;
+              if (!entry) return;
 
-        isVisible = entry.isIntersecting;
-        syncPlayback();
-      },
-      {
-        threshold: 0.05,
-        rootMargin: "80px",
-      }
-    );
+              isVisible = entry.isIntersecting;
+              syncPlayback();
+            },
+            {
+              threshold: 0.05,
+              rootMargin: "80px",
+            },
+          );
 
-    observer.observe(video);
+    if (observer) {
+      observer.observe(video);
+    } else {
+      // Older browsers still get a poster and a usable play button.
+      isVisible = false;
+    }
+
+    const handlePreferenceChange = () => {
+      syncPlayback();
+    };
 
     const handleVisibilityChange = () => {
       syncPlayback();
     };
 
-    document.addEventListener(
-      "visibilitychange",
-      handleVisibilityChange
-    );
+    motionQuery.addEventListener("change", handlePreferenceChange);
+    connection?.addEventListener("change", handlePreferenceChange);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
-      observer.disconnect();
-
-      document.removeEventListener(
-        "visibilitychange",
-        handleVisibilityChange
-      );
-
+      observer?.disconnect();
+      motionQuery.removeEventListener("change", handlePreferenceChange);
+      connection?.removeEventListener("change", handlePreferenceChange);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       video.pause();
     };
-  }, [paused, src]);
+  }, [paused, src, videoFailed]);
+
+  if (videoFailed) return null;
 
   return (
     <video
       ref={videoRef}
       src={src}
       poster={poster || undefined}
+      onPlaying={() => setVideoPlaying(true)}
+      onPause={() => setVideoPlaying(false)}
+      onError={() => {
+        setVideoFailed(true);
+        setVideoPlaying(false);
+      }}
       muted
       loop
       playsInline
       preload="none"
       aria-hidden="true"
       tabIndex={-1}
-      className="pointer-events-none absolute inset-0 size-full bg-[#111] object-cover object-[center_20%]"
+      className={`pointer-events-none absolute inset-0 size-full object-cover object-[center_20%] transition-opacity duration-300 motion-reduce:transition-none ${videoPlaying ? "opacity-100" : "opacity-0"}`}
     />
   );
 });
@@ -167,6 +206,8 @@ const StoryCard = memo(function StoryCard({
   onClose,
 }: StoryCardProps) {
   const studentName = item.studentName?.trim() || "Student";
+  const [posterFailed, setPosterFailed] = useState(false);
+  const [youtubeThumbnailFailed, setYoutubeThumbnailFailed] = useState(false);
 
   const hasVideoSource = Boolean(item.videoUrl || item.videoId);
   const isVideo = item.kind === "video" || hasVideoSource;
@@ -179,6 +220,11 @@ const StoryCard = memo(function StoryCard({
         item.videoId
       )}/hqdefault.jpg`
     : null;
+  const visiblePoster = posterSrc && !posterFailed ? posterSrc : null;
+  const visibleYoutubeThumbnail =
+    youtubeThumbnail && !youtubeThumbnailFailed
+      ? youtubeThumbnail
+      : null;
 
   const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
     null
@@ -333,34 +379,34 @@ const StoryCard = memo(function StoryCard({
         ) : (
           <>
             {/* Poster or student image. */}
-            {posterSrc ? (
+            {visiblePoster ? (
               <Image
-                src={posterSrc}
+                src={visiblePoster}
                 alt=""
                 fill
-                sizes="(min-width: 768px) 370px, 82vw"
+                sizes="(min-width: 451px) 370px, 82vw"
                 className="object-cover object-[center_20%]"
+                onError={() => setPosterFailed(true)}
               />
-            ) : youtubeThumbnail ? (
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-cover bg-[center_20%]"
-                style={{
-                  backgroundImage: `url("${youtubeThumbnail}")`,
-                }}
+            ) : visibleYoutubeThumbnail ? (
+              <Image
+                src={visibleYoutubeThumbnail}
+                alt=""
+                fill
+                sizes="(min-width: 451px) 370px, 82vw"
+                className="object-cover object-[center_20%]"
+                onError={() => setYoutubeThumbnailFailed(true)}
               />
             ) : (
               <div
                 aria-hidden="true"
                 className="absolute inset-0 bg-[#111]"
               >
-                {!item.videoUrl && (
-                  <ProfilePlaceholder
-                    variant="student"
-                    index={index + 1}
-                    className="size-full"
-                  />
-                )}
+                <ProfilePlaceholder
+                  variant="student"
+                  index={index + 1}
+                  className="size-full"
+                />
               </div>
             )}
 
@@ -368,7 +414,7 @@ const StoryCard = memo(function StoryCard({
             {item.videoUrl ? (
               <VideoPreview
                 src={item.videoUrl}
-                poster={posterSrc}
+                poster={visiblePoster || visibleYoutubeThumbnail || undefined}
                 paused={previewPaused}
               />
             ) : null}
@@ -450,6 +496,8 @@ export function Stories({ items }: { items: Testimonial[] }) {
 
   const syncMarqueeRef = useRef<(() => void) | null>(null);
   const videoActiveRef = useRef(false);
+  const pointerInsideRef = useRef(false);
+  const focusInsideRef = useRef(false);
 
   const [playingKey, setPlayingKey] = useState<string | null>(null);
 
@@ -478,6 +526,33 @@ export function Stories({ items }: { items: Testimonial[] }) {
     setPlayingKey((current) =>
       current === cardKey ? null : current
     );
+  }, []);
+
+  const handlePointerEnter = useCallback(() => {
+    pointerInsideRef.current = true;
+    syncMarqueeRef.current?.();
+  }, []);
+
+  const handlePointerLeave = useCallback(() => {
+    pointerInsideRef.current = false;
+    syncMarqueeRef.current?.();
+  }, []);
+
+  const handleFocus = useCallback(() => {
+    focusInsideRef.current = true;
+    syncMarqueeRef.current?.();
+  }, []);
+
+  const handleBlur = useCallback((event: FocusEvent<HTMLDivElement>) => {
+    if (
+      event.relatedTarget instanceof Node &&
+      event.currentTarget.contains(event.relatedTarget)
+    ) {
+      return;
+    }
+
+    focusInsideRef.current = false;
+    syncMarqueeRef.current?.();
   }, []);
 
   // Pause the marquee while a full testimonial video is open.
@@ -511,14 +586,19 @@ export function Stories({ items }: { items: Testimonial[] }) {
     const syncMarquee = () => {
       if (!animation) return;
 
-      if (videoActiveRef.current || document.hidden) {
+      if (
+        videoActiveRef.current ||
+        pointerInsideRef.current ||
+        focusInsideRef.current ||
+        document.hidden
+      ) {
         animation.pause();
       } else {
         animation.play();
       }
     };
 
-    const resetAnimation = () => {
+    const resetAnimation = (staticMode = false) => {
       animation?.pause();
       scope?.revert();
 
@@ -527,7 +607,7 @@ export function Stories({ items }: { items: Testimonial[] }) {
       loopDistance = 0;
 
       utils.set(track, { x: 0 });
-      track.dataset.marqueeReady = "false";
+      track.dataset.marqueeReady = staticMode ? "static" : "false";
     };
 
     // Measure the exact distance between original and duplicated cards.
@@ -550,14 +630,14 @@ export function Stories({ items }: { items: Testimonial[] }) {
     const start = (force = false) => {
       // Respect the operating system's reduced-motion preference.
       if (reducedMotion.matches) {
-        resetAnimation();
+        resetAnimation(true);
         return;
       }
 
       const distance = measureLoopDistance();
 
       if (distance <= 0) {
-        resetAnimation();
+        resetAnimation(true);
         return;
       }
 
@@ -618,8 +698,17 @@ export function Stories({ items }: { items: Testimonial[] }) {
       handleVisibilityChange
     );
 
-    const observer = new ResizeObserver(scheduleStart);
-    observer.observe(track);
+    const observer =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(scheduleStart);
+
+    observer?.observe(track);
+
+    if (!observer) {
+      window.addEventListener("resize", scheduleStart, { passive: true });
+      scheduleStart();
+    }
 
     reducedMotion.addEventListener("change", restart);
 
@@ -628,7 +717,8 @@ export function Stories({ items }: { items: Testimonial[] }) {
         cancelAnimationFrame(frame);
       }
 
-      observer.disconnect();
+      observer?.disconnect();
+      window.removeEventListener("resize", scheduleStart);
 
       reducedMotion.removeEventListener("change", restart);
 
@@ -670,10 +760,19 @@ export function Stories({ items }: { items: Testimonial[] }) {
       </div>
 
       {/* Continuous marquee on mobile, tablet and desktop. */}
-      <div className="mt-[clamp(28px,3.2vw,48px)] w-full overflow-hidden touch-pan-y">
+      <div
+        className="story-marquee-viewport mt-[clamp(28px,3.2vw,48px)] w-full overflow-hidden touch-pan-y focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-600"
+        tabIndex={0}
+        aria-label="Student testimonials. Automatic motion pauses while hovered or focused. Scroll horizontally when automatic motion is unavailable."
+        onPointerEnter={handlePointerEnter}
+        onPointerLeave={handlePointerLeave}
+        onFocus={handleFocus}
+        onBlur={handleBlur}
+      >
         <ul
           ref={trackRef}
           aria-label="Student testimonials"
+          data-marquee-ready="false"
           className="flex w-max gap-5 px-[clamp(20px,7.8vw,132px)] pb-3"
         >
           {renderedItems.map((item, index) => {

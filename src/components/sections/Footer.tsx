@@ -15,7 +15,7 @@ const exploreLinks = [
   { label: "About", href: "#about" },
   { label: "Courses", href: "#courses" },
   { label: "Faculty", href: "#faculty" },
-  { label: "Success stories", href: "#success-stories" },
+  { label: "Success stories", href: "#stories" },
   { label: "FAQ", href: "#faq" },
 ];
 
@@ -44,9 +44,9 @@ const socialProfiles = [
     Icon: FaLinkedinIn,
     color: "text-[#0A66C2]",
   },
-].filter((profile) => profile.href);
+];
 
-const phoneNumbers = [site.phone, site.phoneSecondary].filter(Boolean);
+const phoneNumbers = [site.phone, site.phoneSecondary];
 
 const focus =
   "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-600";
@@ -77,7 +77,7 @@ export function Footer() {
                 alt={site.name}
                 width={585}
                 height={188}
-                sizes="(max-width: 640px) 170px, 210px"
+                sizes="(min-width: 1312px) 210px, (min-width: 1032px) 16vw, 165px"
                 className="h-auto w-[clamp(165px,16vw,210px)]"
               />
             </a>
@@ -190,7 +190,7 @@ export function Footer() {
           >
             Back to top
 
-            <span className="inline-flex size-10 items-center justify-center rounded-full bg-background-inverted text-text-inverted">
+            <span className="inline-flex size-10 items-center justify-center rounded-full bg-text-primary text-text-white">
               <FaArrowUp size={13} aria-hidden="true" />
             </span>
           </a>
