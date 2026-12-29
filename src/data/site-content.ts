@@ -196,7 +196,7 @@ export const faculty: FacultyProfile[] = [
     name: "Pramod Padhi",
     role: "Political Science (PSIR) & Public Administration",
     bio: "Brings 30 years of experience, specialising in Political Science and International Relations (PSIR) and Public Administration Optional.",
-    photoUrl: "/images/faculty/faculty-01.png",
+    photoUrl: "/images/faculty/faculty-01.jpeg",
   },
   {
     id: "faculty-02",

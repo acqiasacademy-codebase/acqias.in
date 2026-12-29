@@ -9,7 +9,6 @@ import {
 } from "react-icons/fa6";
 
 import logo from "@/assets/logo.png";
-import studentsArtwork from "@/assets/footer-students.jpg";
 import { site } from "@/lib/site";
 
 const exploreLinks = [
@@ -64,10 +63,8 @@ export function Footer() {
       className="w-full overflow-hidden bg-[#f5f5f2]"
     >
       <div className="container-content">
-
         {/* Main footer */}
         <div className="grid grid-cols-1 gap-x-10 gap-y-12 py-12 sm:grid-cols-2 md:py-16 lg:grid-cols-12">
-
           {/* Brand */}
           <div className="flex min-w-0 flex-col items-start sm:col-span-2 lg:col-span-5">
             <a
@@ -145,7 +142,6 @@ export function Footer() {
 
             <address className="mt-5 not-italic">
               <dl className="space-y-4 text-sm leading-7">
-
                 {/* Address */}
                 <div className="grid grid-cols-[5.5rem_1fr] gap-4">
                   <dt className="text-text-secondary">Address</dt>
@@ -177,7 +173,6 @@ export function Footer() {
                     </a>
                   </dd>
                 </div>
-
               </dl>
             </address>
           </div>
@@ -200,28 +195,6 @@ export function Footer() {
             </span>
           </a>
         </div>
-      </div>
-
-      {/* Full-width student artwork with seamless blending */}
-      <div className="relative isolate w-full overflow-hidden bg-[#f5f5f2]">
-
-        {/* Student illustration */}
-        <Image
-          src={studentsArtwork}
-          alt="A group of Indian civil-services aspirants standing together with study materials for UPSC, OCS, OAS and other competitive examinations."
-          width={2048}
-          height={695}
-          sizes="100vw"
-          placeholder="blur"
-          className="block h-auto w-full select-none"
-          draggable={false}
-          style={{
-            maskImage:
-              "linear-gradient(to bottom, transparent 0%, black 16%, black 100%)",
-            WebkitMaskImage:
-              "linear-gradient(to bottom, transparent 0%, black 16%, black 100%)",
-          }}
-        />
       </div>
     </footer>
   );

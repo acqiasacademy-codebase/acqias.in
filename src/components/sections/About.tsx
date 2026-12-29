@@ -63,7 +63,7 @@ export function About() {
           </figcaption>
         </figure>
 
-        <article data-reveal className={`${surface} flex flex-col justify-between gap-8 p-5 sm:p-7 lg:col-span-5 lg:p-8 bg-neutral-900`}>
+        <article data-reveal className={`${surface} flex flex-col justify-between gap-8 p-5 sm:p-7 lg:col-span-5 lg:p-8 bg-blue-950`}>
           <h3 className="t-card-title text-balance text-white">A clear, structured plan.</h3>
           <div>
             <p className="text-7xl font-semibold leading-none tracking-tight tabular-nums text-white sm:text-8xl">1,200</p>

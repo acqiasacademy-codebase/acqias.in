@@ -28,7 +28,7 @@ export function WhyUs() {
         <div className="mx-auto max-w-[1280px]">
           <SectionHeader titleId="why-title" title="Everything you need to prepare, in one place" />
           <Reveal className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4 xl:gap-5">
-            <article data-reveal className="flex min-h-[330px] flex-col justify-between gap-7 rounded-card border border-neutral-800 bg-neutral-900 card-pad text-text-white sm:col-span-2 xl:col-span-2 xl:row-span-2">
+            <article data-reveal className="flex min-h-[330px] flex-col justify-between gap-7 rounded-card border bg-blue-950 card-pad text-text-white sm:col-span-2 xl:col-span-2 xl:row-span-2">
               <div>
                 <h3 className="t-card-title mt-3 sm:mt-6">Daily practice</h3>
                 <p className="t-copy mt-2 max-w-sm text-text-white/85">Daily tests, answer writing and current-affairs handouts with MCQs, built for OCS Prelims and Mains.</p>

@@ -32,7 +32,7 @@ function CourseCard({ course, featured = false }: CourseCardProps) {
       data-reveal
       className={`relative flex h-full min-w-0 flex-col rounded-card p-5 sm:p-6 lg:p-7 ${
         featured
-          ? "border border-neutral-800 bg-neutral-900 text-white"
+          ? "border bg-blue-950 text-white"
           : `${cardClass} text-text-primary`
       }`}
     >
