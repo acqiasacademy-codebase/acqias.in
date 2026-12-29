@@ -14,7 +14,6 @@ import { usePerformanceMode } from "@/components/performance/PerformanceProvider
 import { subscribeMediaQuery } from "@/lib/media-query";
 import { RiPlayFill } from "@remixicon/react";
 
-import { ProfilePlaceholder } from "@/components/illustrations/ProfilePlaceholder";
 import type { Testimonial } from "@/types";
 
 const cardBase =
@@ -79,6 +78,8 @@ const StoryCard = memo(function StoryCard({
   const studentName = item.studentName?.trim() || "Student";
   const [posterFailed, setPosterFailed] = useState(false);
   const [youtubeThumbnailFailed, setYoutubeThumbnailFailed] = useState(false);
+  const [previewFailed, setPreviewFailed] = useState(false);
+  const [previewFrameReady, setPreviewFrameReady] = useState(false);
 
   const hasVideoSource = Boolean(item.videoUrl || item.videoId);
   const isVideo = item.kind === "video" || hasVideoSource;
@@ -96,6 +97,10 @@ const StoryCard = memo(function StoryCard({
     youtubeThumbnail && !youtubeThumbnailFailed
       ? youtubeThumbnail
       : null;
+
+  // Every MP4 testimonial preview autoplays muted and loops continuously.
+  // There is deliberately no visibility observer or per-card preview scheduler:
+  // off-screen cards keep playing while the marquee moves.
 
   const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
     null
@@ -249,7 +254,7 @@ const StoryCard = memo(function StoryCard({
           </div>
         ) : (
           <>
-            {/* Poster or student image. */}
+            {/* A real, muted MP4 preview replaces the illustrated placeholder. */}
             {visiblePoster ? (
               <Image
                 src={visiblePoster}
@@ -271,24 +276,42 @@ const StoryCard = memo(function StoryCard({
             ) : (
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-[#111]"
-              >
-                <ProfilePlaceholder
-                  variant="student"
-                  index={index + 1}
-                  className="size-full"
-                />
-              </div>
+                className="absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,#384553_0%,#1b2630_48%,#0c1218_100%)]"
+              />
             )}
 
+            {item.videoUrl && !previewFailed ? (
+              <video
+                className={`absolute inset-0 z-[1] size-full bg-[#101820] object-cover object-center transition-opacity duration-300 ${
+                  previewFrameReady ? "opacity-100" : "opacity-0"
+                }`}
+                src={item.videoUrl}
+                poster={visiblePoster || undefined}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+                aria-hidden="true"
+                tabIndex={-1}
+                disablePictureInPicture
+                onPlaying={() => setPreviewFrameReady(true)}
+                onError={() => {
+                  setPreviewFrameReady(false);
+                  setPreviewFailed(true);
+                }}
+              />
+            ) : null}
+
+            {/* Keep the footage slightly dark so the play control and student details stay readable. */}
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-[#07111c]/25"
+              className="absolute inset-0 z-[2] bg-black/20"
             />
 
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-[#101820]/85 via-transparent to-[#101820]/10"
+              className="absolute inset-0 z-[3] bg-gradient-to-t from-[#101820]/85 via-[#101820]/5 to-[#101820]/10"
             />
 
             <div className="relative z-10 flex flex-1 flex-col items-center justify-between p-6 text-white">
@@ -425,7 +448,8 @@ export function Stories({ items }: { items: Testimonial[] }) {
     syncMarqueeRef.current?.();
   }, []);
 
-  // Pause the marquee while a full testimonial video is open.
+  // Only a user-opened full video pauses the marquee. Muted previews loop
+  // independently and never control the track's animation lifecycle.
   useEffect(() => {
     videoActiveRef.current = videoPlaying;
     syncMarqueeRef.current?.();
@@ -538,7 +562,7 @@ export function Stories({ items }: { items: Testimonial[] }) {
             duration: Math.max(36_000, distance * 34),
             ease: "linear",
             loop: true,
-            autoplay: true,
+            autoplay: false,
           });
         });
 
@@ -653,7 +677,7 @@ export function Stories({ items }: { items: Testimonial[] }) {
         </div>
       </div>
 
-      {/* Continuous marquee on mobile, tablet and desktop. */}
+      {/* The marquee moves independently of the continuously looping muted previews. */}
       <div
         ref={viewportRef}
         role="group"
