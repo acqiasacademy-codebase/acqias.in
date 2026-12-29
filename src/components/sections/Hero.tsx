@@ -151,12 +151,7 @@ export function Hero() {
           {videoEnabled && (
             <>
               <source
-                src="/media/hero-desktop.webm"
-                type="video/webm"
-              />
-
-              <source
-                src="/media/hero-desktop.mp4"
+                src="https://media.acqias.in/hero/hero-desktop.mp4"
                 type="video/mp4"
               />
             </>
