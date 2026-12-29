@@ -8,7 +8,7 @@ import {
   FaYoutube,
 } from "react-icons/fa6";
 
-import logo from "@/assets/logo.png";
+import logo from "@/assets/logo.webp";
 import { site } from "@/lib/site";
 
 const exploreLinks = [
@@ -22,7 +22,7 @@ const exploreLinks = [
 const socialProfiles = [
   {
     label: "Instagram",
-    href: "https://www.instagram.com/iasacq/",
+    href: "https://www.instagram.com/acqiasacademy/",
     Icon: FaInstagram,
     color: "text-[#E4405F]",
   },
@@ -40,13 +40,12 @@ const socialProfiles = [
   },
   {
     label: "LinkedIn",
-    href: "https://www.linkedin.com/in/acqias",
+    href: "https://www.linkedin.com/in/",
     Icon: FaLinkedinIn,
     color: "text-[#0A66C2]",
   },
 ];
 
-const phoneNumbers = [site.phone, site.phoneSecondary];
 
 const focus =
   "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-600";
@@ -75,8 +74,8 @@ export function Footer() {
               <Image
                 src={logo}
                 alt={site.name}
-                width={585}
-                height={188}
+                width={600}
+                height={194}
                 sizes="(min-width: 1312px) 210px, (min-width: 1032px) 16vw, 165px"
                 className="h-auto w-[clamp(165px,16vw,210px)]"
               />
@@ -87,6 +86,7 @@ export function Footer() {
               Bhubaneswar, from Prelims through Mains and Interview, with
               offline, online and hybrid learning options.
             </p>
+
 
             {/* Social media */}
             {socialProfiles.length > 0 && (
@@ -151,16 +151,22 @@ export function Footer() {
                 {/* Phone */}
                 <div className="grid grid-cols-[5.5rem_1fr] gap-4">
                   <dt className="text-text-secondary">Phone</dt>
-                  <dd className="flex flex-col text-text-primary">
-                    {phoneNumbers.map((phone, index) => (
-                      <a
-                        key={`${phone}-${index}`}
-                        href={`tel:${phone.replace(/[^\d+]/g, "")}`}
-                        className={`w-fit whitespace-nowrap tabular-nums ${textLink}`}
-                      >
-                        {phone}
-                      </a>
-                    ))}
+                  <dd className="flex flex-col gap-2 text-text-primary">
+                    <a
+                      href={`tel:${site.phone.replace(/[^\d+]/g, "")}`}
+                      aria-label={`Call ${site.phone}`}
+                      className={`w-fit whitespace-nowrap tabular-nums ${textLink}`}
+                    >
+                      {site.phone}
+                    </a>
+
+                    <a
+                      href={`tel:${site.phone2.replace(/[^\d+]/g, "")}`}
+                      aria-label={`Call ${site.phone2}`}
+                      className={`w-fit whitespace-nowrap tabular-nums ${textLink}`}
+                    >
+                      {site.phone2}
+                    </a>
                   </dd>
                 </div>
 

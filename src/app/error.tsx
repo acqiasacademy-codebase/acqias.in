@@ -2,7 +2,7 @@
 
 export default function Error({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
-    <main className="grid min-h-[70svh] place-items-center px-6 py-20 text-center">
+    <main id="main" className="grid min-h-[70svh] place-items-center px-6 py-20 text-center">
       <div className="max-w-xl">
         <p className="t-label font-bold uppercase tracking-[0.14em] text-text-secondary">Something went wrong</p>
         <h1 className="t-section mt-4 text-text-primary">We couldn’t load this page.</h1>

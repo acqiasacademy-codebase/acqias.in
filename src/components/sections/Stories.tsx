@@ -10,7 +10,8 @@ import {
   type FocusEvent,
 } from "react";
 import Image from "next/image";
-import { animate, createScope, utils } from "animejs";
+import { usePerformanceMode } from "@/components/performance/PerformanceProvider";
+import { subscribeMediaQuery } from "@/lib/media-query";
 import { RiPlayFill } from "@remixicon/react";
 
 import { ProfilePlaceholder } from "@/components/illustrations/ProfilePlaceholder";
@@ -21,15 +22,6 @@ const cardBase =
 
 const END_OF_VIDEO_DELAY_MS = 1500;
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
-
-type NetworkConnection = EventTarget & {
-  effectiveType?: string;
-  saveData?: boolean;
-};
-
-type NavigatorWithConnection = Navigator & {
-  connection?: NetworkConnection;
-};
 
 function getCardKey(item: Testimonial, index: number) {
   return `${String(item.id)}-${index}`;
@@ -63,132 +55,12 @@ function Person({ item }: { item: Testimonial }) {
   );
 }
 
-/**
- * Muted inline preview for MP4 testimonial videos.
- *
- * Preview playback starts only when the card is visible.
- * It stops when the card leaves the viewport, another video
- * opens, or the browser tab becomes hidden.
- */
-const VideoPreview = memo(function VideoPreview({
-  src,
-  poster,
-  paused,
-}: {
-  src: string;
-  poster?: string;
-  paused: boolean;
-}) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [videoFailed, setVideoFailed] = useState(false);
-  const [videoPlaying, setVideoPlaying] = useState(false);
-
-  useEffect(() => {
-    const video = videoRef.current;
-
-    if (!video || videoFailed) return;
-
-    const motionQuery = window.matchMedia(REDUCED_MOTION_QUERY);
-    const connection = (navigator as NavigatorWithConnection).connection;
-    let isVisible = false;
-
-    const canPlayMotion = () => {
-      const dataSaverEnabled = Boolean(connection?.saveData);
-      const verySlowNetwork = ["slow-2g", "2g"].includes(
-        connection?.effectiveType ?? "",
-      );
-
-      return !motionQuery.matches && !dataSaverEnabled && !verySlowNetwork;
-    };
-
-    const syncPlayback = () => {
-      if (paused || !isVisible || document.hidden || !canPlayMotion()) {
-        video.pause();
-        return;
-      }
-
-      video.play().catch(() => {
-        // Keep the poster visible if autoplay is unavailable.
-      });
-    };
-
-    const observer =
-      typeof IntersectionObserver === "undefined"
-        ? null
-        : new IntersectionObserver(
-            (entries: IntersectionObserverEntry[]) => {
-              const entry = entries[0];
-
-              if (!entry) return;
-
-              isVisible = entry.isIntersecting;
-              syncPlayback();
-            },
-            {
-              threshold: 0.05,
-              rootMargin: "80px",
-            },
-          );
-
-    if (observer) {
-      observer.observe(video);
-    } else {
-      // Older browsers still get a poster and a usable play button.
-      isVisible = false;
-    }
-
-    const handlePreferenceChange = () => {
-      syncPlayback();
-    };
-
-    const handleVisibilityChange = () => {
-      syncPlayback();
-    };
-
-    motionQuery.addEventListener("change", handlePreferenceChange);
-    connection?.addEventListener("change", handlePreferenceChange);
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-
-    return () => {
-      observer?.disconnect();
-      motionQuery.removeEventListener("change", handlePreferenceChange);
-      connection?.removeEventListener("change", handlePreferenceChange);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-      video.pause();
-    };
-  }, [paused, src, videoFailed]);
-
-  if (videoFailed) return null;
-
-  return (
-    <video
-      ref={videoRef}
-      src={src}
-      poster={poster || undefined}
-      onPlaying={() => setVideoPlaying(true)}
-      onPause={() => setVideoPlaying(false)}
-      onError={() => {
-        setVideoFailed(true);
-        setVideoPlaying(false);
-      }}
-      muted
-      loop
-      playsInline
-      preload="none"
-      aria-hidden="true"
-      tabIndex={-1}
-      className={`pointer-events-none absolute inset-0 size-full object-cover object-[center_20%] transition-opacity duration-300 motion-reduce:transition-none ${videoPlaying ? "opacity-100" : "opacity-0"}`}
-    />
-  );
-});
-
 type StoryCardProps = {
   item: Testimonial;
   index: number;
   total: number;
   cardKey: string;
   playing: boolean;
-  previewPaused: boolean;
   duplicate?: boolean;
   onPlay: (cardKey: string) => void;
   onClose: (cardKey: string) => void;
@@ -200,7 +72,6 @@ const StoryCard = memo(function StoryCard({
   total,
   cardKey,
   playing,
-  previewPaused,
   duplicate = false,
   onPlay,
   onClose,
@@ -410,15 +281,6 @@ const StoryCard = memo(function StoryCard({
               </div>
             )}
 
-            {/* Actual MP4 preview. */}
-            {item.videoUrl ? (
-              <VideoPreview
-                src={item.videoUrl}
-                poster={visiblePoster || visibleYoutubeThumbnail || undefined}
-                paused={previewPaused}
-              />
-            ) : null}
-
             <div
               aria-hidden="true"
               className="absolute inset-0 bg-[#07111c]/25"
@@ -479,7 +341,7 @@ const StoryCard = memo(function StoryCard({
           </span>
 
           <blockquote className="mt-9 max-w-[34ch] text-[clamp(20px,1.7vw,27px)] font-medium leading-[1.38] tracking-[-0.03em] text-text-primary">
-            {item.text || "Add an approved student quote here."}
+            {item.text}
           </blockquote>
 
           <div className="mt-auto pt-8">
@@ -493,6 +355,8 @@ const StoryCard = memo(function StoryCard({
 
 export function Stories({ items }: { items: Testimonial[] }) {
   const trackRef = useRef<HTMLUListElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const { isLiteMode } = usePerformanceMode();
 
   const syncMarqueeRef = useRef<(() => void) | null>(null);
   const videoActiveRef = useRef(false);
@@ -501,11 +365,17 @@ export function Stories({ items }: { items: Testimonial[] }) {
 
   const [playingKey, setPlayingKey] = useState<string | null>(null);
 
-  const itemCount = items.length;
+  // Never render empty quote/video placeholders as public-facing testimonials.
+  const visibleItems = items.filter((item) =>
+    item.kind === "video"
+      ? Boolean(item.videoUrl || item.videoId)
+      : Boolean(item.text?.trim()),
+  );
+  const itemCount = visibleItems.length;
 
   // Duplicate the list for continuous mobile and desktop animation.
   const renderedItems =
-    itemCount > 1 ? [...items, ...items] : items;
+    itemCount > 1 ? [...visibleItems, ...visibleItems] : visibleItems;
 
   // Derive active playback from the current testimonial data.
   const activePlayingKey =
@@ -563,25 +433,21 @@ export function Stories({ items }: { items: Testimonial[] }) {
 
   useEffect(() => {
     const track = trackRef.current;
+    const viewport = viewportRef.current;
+    if (!track || !viewport) return;
 
-    if (!track) return;
-
-    // One testimonial does not need a looping animation.
-    if (itemCount < 2) {
-      utils.set(track, { x: 0 });
-      track.dataset.marqueeReady = "false";
-      return;
-    }
-
-    const reducedMotion = window.matchMedia(
-      REDUCED_MOTION_QUERY
-    );
-
-    let animation: ReturnType<typeof animate> | null = null;
-    let scope: ReturnType<typeof createScope> | null = null;
-
+    const reducedMotion = window.matchMedia(REDUCED_MOTION_QUERY);
+    let animation: { pause: () => unknown; play: () => unknown } | null = null;
+    let scope:
+      | {
+          add: (callback: () => void) => unknown;
+          revert: () => void;
+        }
+      | null = null;
     let loopDistance = 0;
     let frame: number | null = null;
+    let generation = 0;
+    let isVisible = false;
 
     const syncMarquee = () => {
       if (!animation) return;
@@ -590,7 +456,8 @@ export function Stories({ items }: { items: Testimonial[] }) {
         videoActiveRef.current ||
         pointerInsideRef.current ||
         focusInsideRef.current ||
-        document.hidden
+        document.hidden ||
+        !isVisible
       ) {
         animation.pause();
       } else {
@@ -599,23 +466,19 @@ export function Stories({ items }: { items: Testimonial[] }) {
     };
 
     const resetAnimation = (staticMode = false) => {
+      generation += 1;
       animation?.pause();
       scope?.revert();
-
       animation = null;
       scope = null;
       loopDistance = 0;
 
-      utils.set(track, { x: 0 });
+      viewport.dataset.marqueeStatic = String(staticMode);
       track.dataset.marqueeReady = staticMode ? "static" : "false";
     };
 
-    // Measure the exact distance between original and duplicated cards.
     const measureLoopDistance = () => {
-      const cards = track.querySelectorAll<HTMLElement>(
-        "[data-story-card]"
-      );
-
+      const cards = track.querySelectorAll<HTMLElement>("[data-story-card]");
       const firstCard = cards[0];
       const duplicateStart = cards[itemCount];
 
@@ -627,110 +490,141 @@ export function Stories({ items }: { items: Testimonial[] }) {
       );
     };
 
-    const start = (force = false) => {
-      // Respect the operating system's reduced-motion preference.
-      if (reducedMotion.matches) {
+    const start = async () => {
+      if (
+        reducedMotion.matches ||
+        isLiteMode ||
+        document.hidden ||
+        !isVisible
+      ) {
         resetAnimation(true);
         return;
       }
 
       const distance = measureLoopDistance();
-
       if (distance <= 0) {
         resetAnimation(true);
         return;
       }
 
-      // Do not unnecessarily restart an unchanged animation.
-      if (
-        !force &&
-        animation &&
-        Math.abs(distance - loopDistance) < 1
-      ) {
+      if (animation && Math.abs(distance - loopDistance) < 1) {
         syncMarquee();
         return;
       }
 
-      resetAnimation();
+      // Keep the manual-scroll fallback available while the optional animation
+      // chunk downloads or if the browser cannot start the animation.
+      resetAnimation(true);
       loopDistance = distance;
+      const requestGeneration = generation;
 
-      scope = createScope({ root: track });
+      try {
+        const { animate, createScope, utils } = await import("animejs");
+        if (
+          requestGeneration !== generation ||
+          reducedMotion.matches ||
+          isLiteMode ||
+          document.hidden ||
+          !isVisible
+        ) {
+          return;
+        }
 
-      scope.add(() => {
-        utils.set(track, { x: 0 });
-
-        animation = animate(track, {
-          x: -distance,
-          duration: Math.max(36_000, distance * 34),
-          ease: "linear",
-          loop: true,
-          autoplay: true,
+        scope = createScope({ root: track });
+        scope.add(() => {
+          utils.set(track, { x: 0 });
+          animation = animate(track, {
+            x: -distance,
+            duration: Math.max(36_000, distance * 34),
+            ease: "linear",
+            loop: true,
+            autoplay: true,
+          });
         });
-      });
 
-      track.dataset.marqueeReady = "true";
-      syncMarquee();
+        viewport.dataset.marqueeStatic = "false";
+        track.dataset.marqueeReady = "true";
+        syncMarquee();
+      } catch {
+        // Keep the original cards manually scrollable if the animation chunk fails.
+        resetAnimation(true);
+      }
     };
 
     const scheduleStart = () => {
-      if (frame !== null) {
-        cancelAnimationFrame(frame);
-      }
-
-      frame = requestAnimationFrame(() => {
+      if (!isVisible) return;
+      if (frame !== null) window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
         frame = null;
-        start();
+        void start();
       });
     };
 
-    const restart = () => {
-      start(true);
-    };
+    const visibilityObserver =
+      typeof IntersectionObserver === "undefined"
+        ? null
+        : new IntersectionObserver(
+            (entries) => {
+              isVisible = Boolean(entries[0]?.isIntersecting);
+              if (isVisible) scheduleStart();
+              else syncMarquee();
+            },
+            { threshold: 0.05, rootMargin: "120px 0px" },
+          );
 
-    const handleVisibilityChange = () => {
-      syncMarquee();
-    };
+    visibilityObserver?.observe(viewport);
 
-    syncMarqueeRef.current = syncMarquee;
-
-    document.addEventListener(
-      "visibilitychange",
-      handleVisibilityChange
-    );
-
-    const observer =
+    const resizeObserver =
       typeof ResizeObserver === "undefined"
         ? null
         : new ResizeObserver(scheduleStart);
+    resizeObserver?.observe(track);
 
-    observer?.observe(track);
-
-    if (!observer) {
+    if (!resizeObserver) {
       window.addEventListener("resize", scheduleStart, { passive: true });
+    }
+
+    const handleVisibilityChange = () => {
+      if (
+        !document.hidden &&
+        isVisible &&
+        !animation &&
+        !isLiteMode &&
+        !reducedMotion.matches
+      ) {
+        scheduleStart();
+        return;
+      }
+
+      syncMarquee();
+    };
+    syncMarqueeRef.current = syncMarquee;
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    const unsubscribeMotion = subscribeMediaQuery(
+      reducedMotion,
+      scheduleStart,
+    );
+
+    if (itemCount < 2) {
+      resetAnimation(true);
+    } else if (isLiteMode || reducedMotion.matches) {
+      resetAnimation(true);
+    } else if (isVisible) {
       scheduleStart();
     }
 
-    reducedMotion.addEventListener("change", restart);
-
     return () => {
-      if (frame !== null) {
-        cancelAnimationFrame(frame);
-      }
-
-      observer?.disconnect();
+      generation += 1;
+      if (frame !== null) window.cancelAnimationFrame(frame);
+      visibilityObserver?.disconnect();
+      resizeObserver?.disconnect();
       window.removeEventListener("resize", scheduleStart);
-
-      reducedMotion.removeEventListener("change", restart);
-
-      document.removeEventListener(
-        "visibilitychange",
-        handleVisibilityChange
-      );
-
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      unsubscribeMotion();
       syncMarqueeRef.current = null;
-      resetAnimation();
+      resetAnimation(false);
     };
-  }, [itemCount]);
+  }, [itemCount, isLiteMode]);
 
   if (itemCount === 0) return null;
 
@@ -761,7 +655,10 @@ export function Stories({ items }: { items: Testimonial[] }) {
 
       {/* Continuous marquee on mobile, tablet and desktop. */}
       <div
-        className="story-marquee-viewport mt-[clamp(28px,3.2vw,48px)] w-full overflow-hidden touch-pan-y focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-600"
+        ref={viewportRef}
+        role="group"
+        data-marquee-static="true"
+        className="story-marquee-viewport mt-[clamp(28px,3.2vw,48px)] w-full overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-600"
         tabIndex={0}
         aria-label="Student testimonials. Automatic motion pauses while hovered or focused. Scroll horizontally when automatic motion is unavailable."
         onPointerEnter={handlePointerEnter}
@@ -772,7 +669,7 @@ export function Stories({ items }: { items: Testimonial[] }) {
         <ul
           ref={trackRef}
           aria-label="Student testimonials"
-          data-marquee-ready="false"
+          data-marquee-ready="static"
           className="flex w-max gap-5 px-[clamp(20px,7.8vw,132px)] pb-3"
         >
           {renderedItems.map((item, index) => {
@@ -788,7 +685,6 @@ export function Stories({ items }: { items: Testimonial[] }) {
                 index={sourceIndex}
                 total={itemCount}
                 playing={activePlayingKey === cardKey}
-                previewPaused={videoPlaying}
                 duplicate={duplicate}
                 onPlay={handlePlay}
                 onClose={handleClose}

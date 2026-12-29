@@ -195,21 +195,21 @@ export const faculty: FacultyProfile[] = [
     id: "faculty-01",
     name: "Pramod Padhi",
     role: "Political Science (PSIR) & Public Administration",
-    bio: "Brings 30 years of experience, specialising in Political Science and International Relations (PSIR) and Public Administration Optional.",
+    bio: "With over 30 years of teaching experience, he specializes in Political Science and International Relations (PSIR), Public Administration, Indian Economy, International Relations, Current Affairs, Internal Security, and Interview Guidance. Throughout his career, he has mentored nearly 4,000 civil services aspirants, helping numerous candidates secure top positions in both central and state governments.",
     photoUrl: "https://media.acqias.in/faculty-images/faculty-01.jpeg",
   },
   {
     id: "faculty-02",
     name: "S K Rout",
     role: "Political Science (PSIR), Public Administration, Indian Polity & Ethics",
-    bio: "Has 20 years of teaching experience, with expertise in Political Science and International Relations, Public Administration, Indian Polity and Ethics.",
+    bio: "Bringing 20 years of teaching experience, he specializes in Political Science and International Relations (PSIR), Public Administration, Indian Polity, Governance, Social Justice, Ethics, and General English. A prolific author of several books for competitive examinations, he has mentored over 2,000 civil services aspirants and guided many toward successful careers across various levels of government.",
     photoUrl: "https://media.acqias.in/faculty-images/faculty-02.png",
   },
   {
     id: "faculty-03",
     name: "S S Hazra",
     role: "Geography, Geography Optional, Environment & Ecology",
-    bio: "Has 10 years of experience in teaching, specialising in Geography, Geography Optional, Environment and Ecology.",
+    bio: "With 10+ years of teaching experience, [Faculty Name] specializes in Geography, Geography Optional, and Environment & Ecology. Throughout their career, they have mentored over 500 civil services aspirants, helping many build strong conceptual foundations and excel in competitive examinations.",
     photoUrl: "https://media.acqias.in/faculty-images/faculty-03.png",
   },
   {
@@ -235,24 +235,10 @@ export const faculty: FacultyProfile[] = [
   },
   {
     id: "faculty-07",
-    name: "Adnan Uddin",
-    role: "Political Science (PSIR) & Indian Polity",
-    bio: "Has 11 years of experience. Has taught International Relations and Current Affairs at CSB IAS Academy, Political Science at KP's 21st Century IAS Academy, and PSIR and Indian Polity at Amigos IAS. Also has experience as a freelance writer.",
-    photoUrl: "https://media.acqias.in/faculty-images/faculty-07.jpeg",
-  },
-  {
-    id: "faculty-08",
     name: "Manoj Kumar",
     role: "CSAT, Mathematics & Reasoning",
     bio: "Has 10 years of experience, with expertise in CSAT, Mathematics and Reasoning.",
     photoUrl: "https://media.acqias.in/faculty-images/faculty-08.png",
-  },
-  {
-    id: "faculty-09",
-    name: "Ashok Mohan",
-    role: "Public Administration",
-    bio: "Has 10 years of experience, specialising in Public Administration.",
-    photoUrl: "https://media.acqias.in/faculty-images/faculty-09.jpeg",
   },
 ];
 

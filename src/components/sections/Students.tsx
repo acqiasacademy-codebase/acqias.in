@@ -3,7 +3,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { animate, createScope, utils } from "animejs";
+import { usePerformanceMode } from "@/components/performance/PerformanceProvider";
+import { subscribeMediaQuery } from "@/lib/media-query";
 import type { StudentProfile } from "@/types";
 
 type StudentRowProps = {
@@ -101,7 +102,7 @@ function StudentRow({
             >
               {/* Student photograph */}
               <div className="relative aspect-[4/5] overflow-hidden rounded-[18px] bg-background-secondary-default">
-<StudentPortrait student={student} duplicate={duplicate} />
+                <StudentPortrait student={student} duplicate={duplicate} />
               </div>
 
               {/* Student name */}
@@ -135,6 +136,7 @@ export function Students({
   students: StudentProfile[];
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const { isLiteMode } = usePerformanceMode();
 
   // Divide actual student records into two rows.
   const split = Math.ceil(students.length / 2);
@@ -143,60 +145,64 @@ export function Students({
   const secondRow = students.slice(split);
 
   /**
-   * Anime.js marquee animation.
-   * Supports responsive resizing and reduced-motion preferences.
+   * Animate only while the rows are visible and the visitor's device can
+   * comfortably handle decorative motion. Anime.js is split into a deferred
+   * chunk and is never downloaded in Lite Mode or reduced-motion mode.
    */
   useEffect(() => {
     const root = rootRef.current;
-
     if (!root || students.length < 2) return;
 
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    );
-
-    let scope: ReturnType<typeof createScope> | undefined;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let scope: { revert: () => void } | undefined;
+    let animations: Array<{ pause: () => unknown; play: () => unknown }> = [];
     let resizeFrame = 0;
+    let generation = 0;
+    let isVisible = false;
 
-    const stopAnimations = () => {
-      scope?.revert();
-      scope = undefined;
-
-      root
-        .querySelectorAll<HTMLElement>(".student-marquee")
-        .forEach((row) => {
-          delete row.dataset.animatedMarquee;
-        });
+    const pauseAnimations = () => {
+      animations.forEach((animation) => animation.pause());
     };
 
-    const startAnimations = () => {
+    const stopAnimations = () => {
+      generation += 1;
+      pauseAnimations();
+      scope?.revert();
+      scope = undefined;
+      animations = [];
+
+      root.querySelectorAll<HTMLElement>(".student-marquee").forEach((row) => {
+        delete row.dataset.animatedMarquee;
+      });
+    };
+
+    const startAnimations = async () => {
       stopAnimations();
+      if (isLiteMode || reduceMotion.matches || document.hidden || !isVisible) return;
 
-      // Respect accessibility preferences.
-      if (reduceMotion.matches) return;
+      const requestGeneration = generation;
 
-      scope = createScope({ root }).add(() => {
-        root
-          .querySelectorAll<HTMLElement>("[data-student-track]")
-          .forEach((track) => {
-            const originalCount = Math.floor(
-              track.children.length / 2
-            );
+      try {
+        const { animate, createScope, utils } = await import("animejs");
+        if (
+          requestGeneration !== generation ||
+          isLiteMode ||
+          reduceMotion.matches ||
+          document.hidden ||
+          !isVisible
+        ) {
+          return;
+        }
 
-            // A row with one student remains static.
+        scope = createScope({ root }).add(() => {
+          root.querySelectorAll<HTMLElement>("[data-student-track]").forEach((track) => {
+            const originalCount = Math.floor(track.children.length / 2);
             if (originalCount < 2) return;
 
-            const lastOriginalCard = track.children.item(
-              originalCount - 1
-            ) as HTMLElement | null;
-
+            const lastOriginalCard = track.children.item(originalCount - 1) as HTMLElement | null;
             if (!lastOriginalCard) return;
 
-            const gap =
-              Number.parseFloat(
-                window.getComputedStyle(track).columnGap
-              ) || 0;
-
+            const gap = Number.parseFloat(window.getComputedStyle(track).columnGap) || 0;
             const distance =
               lastOriginalCard.getBoundingClientRect().right -
               track.getBoundingClientRect().left +
@@ -204,90 +210,92 @@ export function Students({
 
             if (distance <= 0) return;
 
-            const movesRight =
-              track.dataset.studentTrack === "right";
+            const movesRight = track.dataset.studentTrack === "right";
+            utils.set(track, { x: movesRight ? -distance : 0 });
 
-            utils.set(track, {
-              x: movesRight ? -distance : 0,
-            });
-
-            animate(track, {
+            const animation = animate(track, {
               x: movesRight ? 0 : -distance,
               duration: movesRight ? 56000 : 52000,
               ease: "linear",
               loop: true,
             });
 
-            track
-              .closest<HTMLElement>(".student-marquee")
-              ?.setAttribute(
-                "data-animated-marquee",
-                "true"
-              );
+            animations.push(animation);
+            track.closest<HTMLElement>(".student-marquee")?.setAttribute(
+              "data-animated-marquee",
+              "true",
+            );
           });
-      });
+        });
+
+        if (document.hidden || !isVisible) pauseAnimations();
+      } catch {
+        // The rows remain manually scrollable if the optional animation chunk fails.
+      }
+    };
+
+    const syncPlayback = () => {
+      if (document.hidden || !isVisible || isLiteMode || reduceMotion.matches) {
+        pauseAnimations();
+        return;
+      }
+
+      if (animations.length) {
+        animations.forEach((animation) => animation.play());
+      } else {
+        void startAnimations();
+      }
     };
 
     const scheduleRestart = () => {
-      if (resizeFrame) {
-        window.cancelAnimationFrame(resizeFrame);
-      }
-
-      resizeFrame =
-        window.requestAnimationFrame(startAnimations);
+      if (resizeFrame) window.cancelAnimationFrame(resizeFrame);
+      resizeFrame = window.requestAnimationFrame(() => {
+        resizeFrame = 0;
+        void startAnimations();
+      });
     };
 
-    let receivedInitialResize = false;
+    const visibilityObserver =
+      typeof IntersectionObserver === "undefined"
+        ? null
+        : new IntersectionObserver(
+            (entries) => {
+              isVisible = Boolean(entries[0]?.isIntersecting);
+              syncPlayback();
+            },
+            { threshold: 0.05, rootMargin: "120px 0px" },
+          );
+
+    visibilityObserver?.observe(root);
 
     const resizeObserver =
       typeof ResizeObserver === "undefined"
         ? null
-        : new ResizeObserver(() => {
-            if (!receivedInitialResize) {
-              receivedInitialResize = true;
-              return;
-            }
-
-            scheduleRestart();
-          });
-
+        : new ResizeObserver(scheduleRestart);
     resizeObserver?.observe(root);
 
     if (!resizeObserver) {
-      window.addEventListener(
-        "resize",
-        scheduleRestart,
-        { passive: true }
-      );
+      window.addEventListener("resize", scheduleRestart, { passive: true });
     }
 
-    reduceMotion.addEventListener(
-      "change",
-      scheduleRestart
+    const unsubscribeMotion = subscribeMediaQuery(
+      reduceMotion,
+      scheduleRestart,
     );
+    document.addEventListener("visibilitychange", syncPlayback);
 
-    startAnimations();
+    if (isVisible) void startAnimations();
 
     return () => {
+      if (resizeFrame) window.cancelAnimationFrame(resizeFrame);
+      visibilityObserver?.disconnect();
       resizeObserver?.disconnect();
-
-      window.removeEventListener(
-        "resize",
-        scheduleRestart
-      );
-
-      reduceMotion.removeEventListener(
-        "change",
-        scheduleRestart
-      );
-
-      if (resizeFrame) {
-        window.cancelAnimationFrame(resizeFrame);
-      }
-
+      window.removeEventListener("resize", scheduleRestart);
+      unsubscribeMotion();
+      document.removeEventListener("visibilitychange", syncPlayback);
       stopAnimations();
     };
-  }, [students.length]);
+  }, [students.length, isLiteMode]);
 
   // Hide the section when there are no verified student records.
   if (students.length === 0) return null;

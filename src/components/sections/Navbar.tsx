@@ -1,5 +1,5 @@
 import Image from "next/image";
-import logo from "@/assets/logo.png";
+import logo from "@/assets/logo.webp";
 import { ButtonLink } from "@/components/ui/Button";
 import { site } from "@/lib/site";
 

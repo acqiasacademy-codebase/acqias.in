@@ -12,7 +12,8 @@ import {
 } from "react";
 
 import Image from "next/image";
-import { animate, createScope, stagger } from "animejs";
+import { usePerformanceMode } from "@/components/performance/PerformanceProvider";
+import { subscribeMediaQuery } from "@/lib/media-query";
 import {
   RiArrowLeftLine,
   RiArrowRightLine,
@@ -112,6 +113,7 @@ export function Faculty({
   faculty: FacultyProfile[];
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const { isLiteMode } = usePerformanceMode();
 
   const [leavingIndex, setLeavingIndex] =
     useState<number | null>(null);
@@ -145,17 +147,15 @@ export function Faculty({
 
       if (next === selectedIndex) return;
 
-      const reduceMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
+      const reduceMotion =
+        isLiteMode ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      setLeavingIndex(
-        reduceMotion ? null : selectedIndex
-      );
+      setLeavingIndex(reduceMotion ? null : selectedIndex);
 
       setActiveIndex(next);
     },
-    [selectedIndex, total]
+    [selectedIndex, total, isLiteMode]
   );
 
   /**
@@ -169,49 +169,71 @@ export function Faculty({
   );
 
   /**
-   * Animate faculty image and information transitions.
+   * Load the animation library only after a faculty change and only when
+   * motion is allowed. This keeps it out of the initial page bundle.
    */
   useEffect(() => {
     const root = rootRef.current;
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    );
 
-    if (!root || previousIndex.current === selectedIndex) {
+    if (!root) return;
+    if (isLiteMode || reducedMotion.matches) {
+      previousIndex.current = selectedIndex;
+      setLeavingIndex(null);
       return;
     }
+    if (previousIndex.current === selectedIndex) return;
 
     previousIndex.current = selectedIndex;
+    let disposed = false;
+    let scope: { revert: () => void } | undefined;
+    const unsubscribeMotion = subscribeMediaQuery(
+      reducedMotion,
+      (event) => {
+        if (event.matches) {
+          disposed = true;
+          scope?.revert();
+          setLeavingIndex(null);
+        }
+      },
+    );
 
-    if (
-      window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches
-    ) {
-      return;
-    }
+    void import("animejs")
+      .then(({ animate, createScope, stagger }) => {
+        if (disposed) return;
 
-    const scope = createScope({ root }).add(() => {
-      animate("[data-faculty-leaving]", {
-        opacity: [1, 0],
-        duration: 520,
-        ease: "inOut(2)",
-        onComplete: () => setLeavingIndex(null),
-      });
+        scope = createScope({ root }).add(() => {
+          animate("[data-faculty-leaving]", {
+            opacity: [1, 0],
+            duration: 520,
+            ease: "inOut(2)",
+            onComplete: () => setLeavingIndex(null),
+          });
 
-      animate("[data-faculty-image]", {
-        scale: [1.07, 1],
-        duration: 700,
-        delay: stagger(50),
-        ease: "out(3)",
-      });
+          animate("[data-faculty-image]", {
+            scale: [1.07, 1],
+            duration: 700,
+            delay: stagger(50),
+            ease: "out(3)",
+          });
 
-      animate("[data-faculty-info]", {
-        opacity: [0, 1],
-        duration: 420,
-        ease: "out(2)",
-      });
-    });
+          animate("[data-faculty-info]", {
+            opacity: [0, 1],
+            duration: 420,
+            ease: "out(2)",
+          });
+        });
+      })
+      .catch(() => setLeavingIndex(null));
 
-    return () => scope.revert();
-  }, [selectedIndex]);
+    return () => {
+      disposed = true;
+      unsubscribeMotion();
+      scope?.revert();
+    };
+  }, [selectedIndex, isLiteMode]);
 
   /**
    * No faculty records: do not render the section.

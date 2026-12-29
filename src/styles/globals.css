@@ -215,24 +215,33 @@
 
 
 /* Static/reduced-motion visitors can scroll the original testimonials manually. */
-.story-marquee-viewport:has(> [data-marquee-ready="static"]) {
+.story-marquee-viewport[data-marquee-static="true"] {
   overflow-x: auto;
   overscroll-behavior-inline: contain;
   scrollbar-width: none;
-  touch-action: pan-x;
+  touch-action: pan-x pan-y;
 }
 
-.story-marquee-viewport:has(> [data-marquee-ready="static"])::-webkit-scrollbar {
+.story-marquee-viewport[data-marquee-static="true"]::-webkit-scrollbar {
   display: none;
 }
 
-.story-marquee-viewport:has(> [data-marquee-ready="static"]) [data-story-card][aria-hidden="true"] {
+.story-marquee-viewport[data-marquee-static="true"] [data-story-card][aria-hidden="true"] {
   display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
 
   .student-marquee {
@@ -246,6 +255,68 @@
   .featured-course-cta {
     transition: none;
   }
+
+  .story-marquee-viewport {
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+    touch-action: pan-x pan-y;
+  }
+
+  .story-marquee-viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  .story-marquee-viewport [data-story-card][aria-hidden="true"] {
+    display: none;
+  }
+}
+
+/* Lite Mode keeps all content and controls, but removes decorative work. */
+html[data-lite-mode="true"] {
+  scroll-behavior: auto;
+}
+
+html[data-lite-mode="true"] *,
+html[data-lite-mode="true"] *::before,
+html[data-lite-mode="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+  transition-duration: 0.01ms !important;
+}
+
+html[data-lite-mode="true"] .student-marquee {
+  overflow-x: auto !important;
+}
+
+html[data-lite-mode="true"] .student-marquee [data-student-track] {
+  transform: none !important;
+}
+
+html[data-lite-mode="true"] .story-marquee-viewport {
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+  touch-action: pan-x pan-y;
+}
+
+html[data-lite-mode="true"] .story-marquee-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+html[data-lite-mode="true"] .story-marquee-viewport [data-story-card][aria-hidden="true"] {
+  display: none;
+}
+
+html[data-lite-mode="true"] .acq-float,
+html[data-lite-mode="true"] .acq-drift,
+html[data-lite-mode="true"] .acq-flag,
+html[data-lite-mode="true"] .acq-path,
+html[data-lite-mode="true"] .acq-hand,
+html[data-lite-mode="true"] .acq-twinkle,
+html[data-lite-mode="true"] .acq-ring {
+  animation: none !important;
 }
 
 @media (max-width: 639px) {

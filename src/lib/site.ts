@@ -4,8 +4,8 @@ export const site = {
   city: "Bhubaneswar",
   address: "Quantum Leap, Plot No. 96/3603, Jayadev Vihar, Bhubaneswar, Odisha 751013, India",
   phone: "+91 93379 18500",
-  phoneSecondary: "+91 77357 88359",
-  email: "iasacq@gmail.com",
+  phone2: "+91 75047 40762",
+  email: "acqiasacademy@gmail.com",
   url: (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://acqias.in").replace(/\/+$/, ""),
   description: "OCS (Odisha Civil Services) examination coaching in Bhubaneswar, Odisha, with Prelims, Mains and Interview guidance in offline, online and hybrid modes.",
 };

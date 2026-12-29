@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <main className="grid min-h-[70svh] place-items-center px-6 py-20 text-center">
+    <main id="main" className="grid min-h-[70svh] place-items-center px-6 py-20 text-center">
       <div className="max-w-xl">
         <p className="t-label font-bold uppercase tracking-[0.14em] text-text-secondary">404 · Page not found</p>
         <h1 className="t-section mt-4 text-text-primary">This page isn’t here.</h1>
