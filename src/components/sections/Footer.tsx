@@ -28,7 +28,7 @@ const socialProfiles = [
   },
   {
     label: "Facebook",
-    href: "https://www.facebook.com/ACQ-IAS-111583741860835",
+    href: "https://www.facebook.com/people/Acq-ias-academy/61593736779134/",
     Icon: FaFacebookF,
     color: "text-[#1877F2]",
   },
@@ -185,14 +185,29 @@ export function Footer() {
         </div>
 
         {/* Legal bar */}
-        <div className="flex flex-col gap-5 py-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs leading-5 text-text-secondary">
+        <div className="grid grid-cols-1 justify-items-center gap-5 py-6 sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:justify-items-stretch">
+          {/* Copyright */}
+          <p className="text-center text-xs leading-5 text-text-secondary sm:justify-self-start">
             © {new Date().getFullYear()} {site.name}. All rights reserved.
           </p>
 
+          {/* Developer credit */}
+          <p className="text-center text-xs leading-5 text-text-secondary">
+            Designed & maintained by{" "}
+            <a
+              href="https://uritechnologies.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`font-semibold text-text-primary transition-colors duration-200 hover:text-accent-700 motion-reduce:transition-none ${focus}`}
+            >
+              URI Technologies Pvt. Ltd.
+            </a>
+          </p>
+
+          {/* Back to top */}
           <a
             href="#main"
-            className={`inline-flex w-fit items-center gap-2 text-sm font-medium text-text-primary ${textLink}`}
+            className={`inline-flex w-fit items-center gap-2 text-sm font-medium text-text-primary ${textLink} sm:justify-self-end`}
           >
             Back to top
 

@@ -64,18 +64,17 @@ export function Hero() {
     };
   }, [isLiteMode]);
 
-  // Use a poster instead of a decorative background video on small/slow devices.
+  // Enable the background video on every screen size. Keep the poster for
+  // reduced-motion and Lite Mode visitors, where avoiding autoplay is intentional.
   useEffect(() => {
     const motionQuery = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     );
-    const smallScreenQuery = window.matchMedia("(max-width: 639px)");
 
     const updateVideoPreference = () => {
       setVideoEnabled(
         !isLiteMode &&
           !motionQuery.matches &&
-          !smallScreenQuery.matches &&
           typeof IntersectionObserver !== "undefined",
       );
     };
@@ -85,15 +84,8 @@ export function Hero() {
       motionQuery,
       updateVideoPreference,
     );
-    const unsubscribeScreen = subscribeMediaQuery(
-      smallScreenQuery,
-      updateVideoPreference,
-    );
 
-    return () => {
-      unsubscribeMotion();
-      unsubscribeScreen();
-    };
+    return unsubscribeMotion;
   }, [isLiteMode]);
 
   // Request the decorative video only after load, and pause it when the hero
@@ -235,7 +227,7 @@ export function Hero() {
               id="hero-title"
               className="max-w-3xl t-hero leading-[1.15]!"
             >
-              Prepare with clarity. Progress with purpose.
+              Where Aspirants Become Administrators.
             </h1>
 
             <p
