@@ -136,7 +136,14 @@ export function Students({
   students: StudentProfile[];
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const { isLiteMode } = usePerformanceMode();
+  const { isLiteMode, isMotionPaused } = usePerformanceMode();
+  const pausedRef = useRef(isMotionPaused);
+  const syncRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    pausedRef.current = isMotionPaused;
+    syncRef.current?.();
+  }, [isMotionPaused]);
 
   // Divide actual student records into two rows.
   const split = Math.ceil(students.length / 2);
@@ -145,113 +152,84 @@ export function Students({
   const secondRow = students.slice(split);
 
   /**
-   * Animate only while the rows are visible and the visitor's device can
-   * comfortably handle decorative motion. Anime.js is split into a deferred
-   * chunk and is never downloaded in Lite Mode or reduced-motion mode.
+   * Rows animate on the compositor and play only while visible and not held.
    */
   useEffect(() => {
     const root = rootRef.current;
     if (!root || students.length < 2) return;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let scope: { revert: () => void } | undefined;
-    let animations: Array<{ pause: () => unknown; play: () => unknown }> = [];
+    let animations: Animation[] = [];
+    const heldRows = new Set<Element>();
     let resizeFrame = 0;
-    let generation = 0;
     let isVisible = false;
 
-    const pauseAnimations = () => {
-      animations.forEach((animation) => animation.pause());
+    const syncPlayback = () => {
+      animations.forEach((animation) => {
+        const row = (animation.effect as KeyframeEffect).target?.closest(".student-marquee");
+        const hold =
+          pausedRef.current || document.hidden || !isVisible || (row && heldRows.has(row));
+        if (hold) animation.pause();
+        else animation.play();
+      });
     };
 
     const stopAnimations = () => {
-      generation += 1;
-      pauseAnimations();
-      scope?.revert();
-      scope = undefined;
+      animations.forEach((animation) => animation.cancel());
       animations = [];
-
       root.querySelectorAll<HTMLElement>(".student-marquee").forEach((row) => {
         delete row.dataset.animatedMarquee;
       });
     };
 
-    const startAnimations = async () => {
+    const startAnimations = () => {
       stopAnimations();
-      if (isLiteMode || reduceMotion.matches || document.hidden || !isVisible) return;
+      if (isLiteMode || reduceMotion.matches) return;
 
-      const requestGeneration = generation;
+      root.querySelectorAll<HTMLElement>("[data-student-track]").forEach((track) => {
+        const originalCount = Math.floor(track.children.length / 2);
+        const last = track.children.item(originalCount - 1);
+        if (originalCount < 2 || !last) return;
 
-      try {
-        const { animate, createScope, utils } = await import("animejs");
-        if (
-          requestGeneration !== generation ||
-          isLiteMode ||
-          reduceMotion.matches ||
-          document.hidden ||
-          !isVisible
-        ) {
-          return;
-        }
+        const gap = Number.parseFloat(window.getComputedStyle(track).columnGap) || 0;
+        const distance =
+          last.getBoundingClientRect().right - track.getBoundingClientRect().left + gap;
+        if (distance <= 0) return;
 
-        scope = createScope({ root }).add(() => {
-          root.querySelectorAll<HTMLElement>("[data-student-track]").forEach((track) => {
-            const originalCount = Math.floor(track.children.length / 2);
-            if (originalCount < 2) return;
-
-            const lastOriginalCard = track.children.item(originalCount - 1) as HTMLElement | null;
-            if (!lastOriginalCard) return;
-
-            const gap = Number.parseFloat(window.getComputedStyle(track).columnGap) || 0;
-            const distance =
-              lastOriginalCard.getBoundingClientRect().right -
-              track.getBoundingClientRect().left +
-              gap;
-
-            if (distance <= 0) return;
-
-            const movesRight = track.dataset.studentTrack === "right";
-            utils.set(track, { x: movesRight ? -distance : 0 });
-
-            const animation = animate(track, {
-              x: movesRight ? 0 : -distance,
+        const movesRight = track.dataset.studentTrack === "right";
+        animations.push(
+          track.animate(
+            [{ transform: "translateX(0)" }, { transform: `translateX(${-distance}px)` }],
+            {
               duration: movesRight ? 56000 : 52000,
-              ease: "linear",
-              loop: true,
-            });
+              iterations: Infinity,
+              direction: movesRight ? "reverse" : "normal",
+            },
+          ),
+        );
+        track.closest(".student-marquee")?.setAttribute("data-animated-marquee", "true");
+      });
 
-            animations.push(animation);
-            track.closest<HTMLElement>(".student-marquee")?.setAttribute(
-              "data-animated-marquee",
-              "true",
-            );
-          });
-        });
-
-        if (document.hidden || !isVisible) pauseAnimations();
-      } catch {
-        // The rows remain manually scrollable if the optional animation chunk fails.
-      }
+      syncPlayback();
     };
 
-    const syncPlayback = () => {
-      if (document.hidden || !isVisible || isLiteMode || reduceMotion.matches) {
-        pauseAnimations();
-        return;
-      }
-
-      if (animations.length) {
-        animations.forEach((animation) => animation.play());
-      } else {
-        void startAnimations();
-      }
+    // Hovering or focusing a row holds that row still.
+    const setHeld = (event: Event) => {
+      const row = event.currentTarget as HTMLElement;
+      if (row.matches(":hover, :focus-within")) heldRows.add(row);
+      else heldRows.delete(row);
+      syncPlayback();
     };
+    const rows = root.querySelectorAll(".student-marquee");
+    const events = ["pointerenter", "pointerleave", "focusin", "focusout"];
+    rows.forEach((row) => events.forEach((name) => row.addEventListener(name, setHeld)));
+    syncRef.current = syncPlayback;
 
     const scheduleRestart = () => {
       if (resizeFrame) window.cancelAnimationFrame(resizeFrame);
       resizeFrame = window.requestAnimationFrame(() => {
         resizeFrame = 0;
-        void startAnimations();
+        startAnimations();
       });
     };
 
@@ -284,7 +262,7 @@ export function Students({
     );
     document.addEventListener("visibilitychange", syncPlayback);
 
-    if (isVisible) void startAnimations();
+    startAnimations();
 
     return () => {
       if (resizeFrame) window.cancelAnimationFrame(resizeFrame);
@@ -293,6 +271,8 @@ export function Students({
       window.removeEventListener("resize", scheduleRestart);
       unsubscribeMotion();
       document.removeEventListener("visibilitychange", syncPlayback);
+      rows.forEach((row) => events.forEach((name) => row.removeEventListener(name, setHeld)));
+      syncRef.current = null;
       stopAnimations();
     };
   }, [students.length, isLiteMode]);

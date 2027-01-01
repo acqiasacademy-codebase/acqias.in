@@ -21,8 +21,8 @@ export function About() {
   return (
     <Section
       id="about"
-      title="About ACQ IAS"
-      intro="ACQ IAS Academy provides need-based guidance for the OCS examination, with experienced faculty and support through Prelims, Mains and Interview."
+      title="Discover ACQ IAS"
+      intro="We provide need-based guidance for the OCS examination, with experienced mentors and support through Prelims, Mains and Interview."
     >
       {/* Brand blue is set once here. Point --color-brand at your own token. */}
       <Reveal className="grid grid-cols-1 gap-3 [--about-accent:var(--color-brand,#1d4ed8)] sm:gap-4 md:grid-cols-2 lg:grid-cols-12 lg:gap-5">
@@ -31,7 +31,7 @@ export function About() {
             <div className="flex-1">
               <h3 className="t-card-title text-balance text-text-primary">Guidance shaped around the OCS journey.</h3>
               <p className="t-copy mt-3 text-pretty text-text-secondary">
-                Structured teaching in offline, online and hybrid modes, supported by experienced faculty, senior administrators and academicians.
+                Structured teaching in offline, online and hybrid modes, supported by experienced mentors, senior administrators and academicians.
               </p>
             </div>
             <AcademyIllustration className="w-full max-w-[260px] shrink-0 self-center sm:w-[42%] md:w-full lg:w-[42%]" />
@@ -66,8 +66,8 @@ export function About() {
         <article data-reveal className={`${surface} flex flex-col justify-between gap-8 p-5 sm:p-7 lg:col-span-5 lg:p-8 bg-blue-950`}>
           <h3 className="t-card-title text-balance text-white">A clear, structured plan.</h3>
           <div>
-            <p className="text-7xl font-semibold leading-none tracking-tight tabular-nums text-white sm:text-8xl">1,200</p>
-            <p className="mt-3 text-sm leading-5 text-white/85">Hours in the OCS fundamental course</p>
+            <p className="mt-3 text-sm leading-5 text-white/85">In the OCS fundamental course</p>
+            <p className="text-7xl font-semibold leading-none tracking-tight tabular-nums text-white sm:text-8xl">1,200 <span className="text-xl sm:text-lg leading-none tracking-normal">Hours</span></p>
           </div>
         </article>
 

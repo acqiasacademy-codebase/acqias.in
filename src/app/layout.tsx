@@ -55,7 +55,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en-IN" className={inter.variable} data-scroll-behavior="smooth" data-lite-mode="true">
+    <html lang="en-IN" className={inter.variable} data-scroll-behavior="smooth">
       <body className="font-sans">
         <a
           href="#main"

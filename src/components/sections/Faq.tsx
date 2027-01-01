@@ -8,7 +8,7 @@ export function Faq() {
     <section id="faq" aria-labelledby="faq-title" className="container-content section-y">
       <div className="mx-auto grid w-full grid-cols-1 items-start gap-6 min-[701px]:grid-cols-[minmax(220px,.72fr)_minmax(0,1.28fr)] min-[701px]:gap-8 min-[901px]:grid-cols-[minmax(260px,.82fr)_minmax(0,1.18fr)] min-[901px]:gap-[clamp(44px,7vw,96px)]">
         <div className="flex flex-col items-start self-stretch">
-          <h2 id="faq-title" className="t-section max-w-[440px] text-text-primary">Good questions, clear answers.</h2>
+          <h2 id="faq-title" className="t-section max-w-[440px] text-text-primary">Your questions, answered</h2>
           <p className="mt-[18px] max-w-[360px] text-[13px] leading-[1.65] text-text-secondary min-[701px]:mt-auto min-[701px]:pt-16 min-[701px]:text-sm">Still deciding where to begin? Contact the academy to discuss the right programme for your preparation.</p>
         </div>
         <div role="region" aria-label="Frequently asked questions" className="grid gap-2 min-[701px]:gap-2.5">

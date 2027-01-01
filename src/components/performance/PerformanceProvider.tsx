@@ -2,6 +2,7 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -24,10 +25,14 @@ type NavigatorWithPerformanceHints = Navigator & {
 
 type PerformanceContextValue = {
   isLiteMode: boolean;
+  isMotionPaused: boolean;
+  toggleMotion: () => void;
 };
 
 const PerformanceContext = createContext<PerformanceContextValue>({
   isLiteMode: true,
+  isMotionPaused: false,
+  toggleMotion: () => {},
 });
 
 function shouldUseLiteMode(): boolean {
@@ -61,6 +66,13 @@ function shouldUseLiteMode(): boolean {
 
 export function PerformanceProvider({ children }: { children: ReactNode }) {
   const [isLiteMode, setIsLiteMode] = useState(true);
+
+  const [isMotionPaused, setIsMotionPaused] = useState(false);
+  const toggleMotion = useCallback(() => setIsMotionPaused((v) => !v), []);
+
+  useEffect(() => {
+    document.documentElement.dataset.motionPaused = String(isMotionPaused);
+  }, [isMotionPaused]);
 
   useEffect(() => {
     const nav = navigator as NavigatorWithPerformanceHints;
@@ -96,8 +108,8 @@ export function PerformanceProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ isLiteMode }),
-    [isLiteMode],
+    () => ({ isLiteMode, isMotionPaused, toggleMotion }),
+    [isLiteMode, isMotionPaused, toggleMotion],
   );
 
   return (

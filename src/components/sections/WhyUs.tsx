@@ -26,7 +26,7 @@ export function WhyUs() {
     <section id="why" aria-labelledby="why-title" className="container-panel section-y">
       <div className="relative isolate overflow-hidden rounded-panel border border-border-button-default bg-background-primary-default p-4 sm:p-6 md:p-8 xl:p-12">
         <div className="mx-auto max-w-[1280px]">
-          <SectionHeader titleId="why-title" title="Everything you need to prepare, in one place" />
+          <SectionHeader titleId="why-title" title="Support at every step of your preparation" />
           <Reveal className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4 xl:gap-5">
             <article data-reveal className="flex min-h-[330px] flex-col justify-between gap-7 rounded-card border bg-blue-950 card-pad text-text-white sm:col-span-2 xl:col-span-2 xl:row-span-2">
               <div>

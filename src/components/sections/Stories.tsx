@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -8,6 +7,7 @@ import {
   useRef,
   useState,
   type FocusEvent,
+  type PointerEvent,
 } from "react";
 import Image from "next/image";
 import { usePerformanceMode } from "@/components/performance/PerformanceProvider";
@@ -98,9 +98,35 @@ const StoryCard = memo(function StoryCard({
       ? youtubeThumbnail
       : null;
 
-  // Every MP4 testimonial preview autoplays muted and loops continuously.
-  // There is deliberately no visibility observer or per-card preview scheduler:
-  // off-screen cards keep playing while the marquee moves.
+  // Muted previews play only while on screen, and never in Lite Mode.
+  const { isLiteMode, isMotionPaused } = usePerformanceMode();
+  const previewRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = previewRef.current;
+    if (!video || typeof IntersectionObserver === "undefined") return;
+
+    let isVisible = false;
+    const sync = () => {
+      if (isVisible && !isMotionPaused && !document.hidden) {
+        void video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    };
+    const observer = new IntersectionObserver((entries) => {
+      isVisible = Boolean(entries[0]?.isIntersecting);
+      sync();
+    });
+
+    observer.observe(video);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+      video.pause();
+    };
+  }, [isLiteMode, isMotionPaused, playing, previewFailed]);
 
   const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
     null
@@ -280,18 +306,18 @@ const StoryCard = memo(function StoryCard({
               />
             )}
 
-            {item.videoUrl && !previewFailed ? (
+            {item.videoUrl && !previewFailed && !isLiteMode ? (
               <video
+                ref={previewRef}
                 className={`absolute inset-0 z-[1] size-full bg-[#101820] object-cover object-center transition-opacity duration-300 ${
                   previewFrameReady ? "opacity-100" : "opacity-0"
                 }`}
                 src={item.videoUrl}
                 poster={visiblePoster || undefined}
-                autoPlay
                 muted
                 loop
                 playsInline
-                preload="auto"
+                preload="none"
                 aria-hidden="true"
                 tabIndex={-1}
                 disablePictureInPicture
@@ -379,8 +405,13 @@ const StoryCard = memo(function StoryCard({
 export function Stories({ items }: { items: Testimonial[] }) {
   const trackRef = useRef<HTMLUListElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
-  const { isLiteMode } = usePerformanceMode();
+  const { isLiteMode, isMotionPaused } = usePerformanceMode();
+  const motionPausedRef = useRef(isMotionPaused);
 
+  const animationRef = useRef<Animation | null>(null);
+  const loopDistanceRef = useRef(0);
+  const dragRef = useRef<{ x: number; time: number; moved: boolean } | null>(null);
+  const draggedRef = useRef(false);
   const syncMarqueeRef = useRef<(() => void) | null>(null);
   const videoActiveRef = useRef(false);
   const pointerInsideRef = useRef(false);
@@ -421,7 +452,8 @@ export function Stories({ items }: { items: Testimonial[] }) {
     );
   }, []);
 
-  const handlePointerEnter = useCallback(() => {
+  const handlePointerEnter = useCallback((event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== "mouse") return;
     pointerInsideRef.current = true;
     syncMarqueeRef.current?.();
   }, []);
@@ -431,10 +463,44 @@ export function Stories({ items }: { items: Testimonial[] }) {
     syncMarqueeRef.current?.();
   }, []);
 
-  const handleFocus = useCallback(() => {
+  const handleFocus = useCallback((event: FocusEvent<HTMLDivElement>) => {
+    if (!event.target.matches(":focus-visible")) return;
     focusInsideRef.current = true;
     syncMarqueeRef.current?.();
   }, []);
+
+  // Drag or swipe by scrubbing the running animation, so the loop never ends.
+  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    draggedRef.current = false;
+    const animation = animationRef.current;
+    if (!animation || videoActiveRef.current || event.button !== 0) return;
+    dragRef.current = { x: event.clientX, time: Number(animation.currentTime ?? 0), moved: false };
+  };
+
+  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    const animation = animationRef.current;
+    if (!drag || !animation) return;
+
+    const dx = event.clientX - drag.x;
+    if (!drag.moved) {
+      if (Math.abs(dx) < 6) return;
+      drag.moved = true;
+      draggedRef.current = true;
+      event.currentTarget.setPointerCapture(event.pointerId);
+      animation.pause();
+    }
+
+    const duration = Number(animation.effect?.getTiming().duration);
+    const time = drag.time - (dx / loopDistanceRef.current) * duration;
+    animation.currentTime = ((time % duration) + duration) % duration;
+  };
+
+  const handlePointerEnd = () => {
+    if (!dragRef.current) return;
+    dragRef.current = null;
+    syncMarqueeRef.current?.();
+  };
 
   const handleBlur = useCallback((event: FocusEvent<HTMLDivElement>) => {
     if (
@@ -448,12 +514,12 @@ export function Stories({ items }: { items: Testimonial[] }) {
     syncMarqueeRef.current?.();
   }, []);
 
-  // Only a user-opened full video pauses the marquee. Muted previews loop
-  // independently and never control the track's animation lifecycle.
+  // An open video or the page-level pause button holds the marquee.
   useEffect(() => {
     videoActiveRef.current = videoPlaying;
+    motionPausedRef.current = isMotionPaused;
     syncMarqueeRef.current?.();
-  }, [videoPlaying]);
+  }, [videoPlaying, isMotionPaused]);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -461,22 +527,16 @@ export function Stories({ items }: { items: Testimonial[] }) {
     if (!track || !viewport) return;
 
     const reducedMotion = window.matchMedia(REDUCED_MOTION_QUERY);
-    let animation: { pause: () => unknown; play: () => unknown } | null = null;
-    let scope:
-      | {
-          add: (callback: () => void) => unknown;
-          revert: () => void;
-        }
-      | null = null;
-    let loopDistance = 0;
+    let animation: Animation | null = null;
     let frame: number | null = null;
-    let generation = 0;
     let isVisible = false;
 
     const syncMarquee = () => {
       if (!animation) return;
 
       if (
+        dragRef.current?.moved ||
+        motionPausedRef.current ||
         videoActiveRef.current ||
         pointerInsideRef.current ||
         focusInsideRef.current ||
@@ -490,12 +550,10 @@ export function Stories({ items }: { items: Testimonial[] }) {
     };
 
     const resetAnimation = (staticMode = false) => {
-      generation += 1;
-      animation?.pause();
-      scope?.revert();
+      animation?.cancel();
       animation = null;
-      scope = null;
-      loopDistance = 0;
+      animationRef.current = null;
+      loopDistanceRef.current = 0;
 
       viewport.dataset.marqueeStatic = String(staticMode);
       track.dataset.marqueeReady = staticMode ? "static" : "false";
@@ -514,73 +572,43 @@ export function Stories({ items }: { items: Testimonial[] }) {
       );
     };
 
-    const start = async () => {
-      if (
-        reducedMotion.matches ||
-        isLiteMode ||
-        document.hidden ||
-        !isVisible
-      ) {
+    const start = () => {
+      if (reducedMotion.matches || isLiteMode || itemCount < 2) {
         resetAnimation(true);
         return;
       }
 
+      // Duplicates must be displayed to be measured.
+      viewport.dataset.marqueeStatic = "false";
       const distance = measureLoopDistance();
       if (distance <= 0) {
         resetAnimation(true);
         return;
       }
 
-      if (animation && Math.abs(distance - loopDistance) < 1) {
+      if (animation && Math.abs(distance - loopDistanceRef.current) < 1) {
         syncMarquee();
         return;
       }
 
-      // Keep the manual-scroll fallback available while the optional animation
-      // chunk downloads or if the browser cannot start the animation.
       resetAnimation(true);
-      loopDistance = distance;
-      const requestGeneration = generation;
-
-      try {
-        const { animate, createScope, utils } = await import("animejs");
-        if (
-          requestGeneration !== generation ||
-          reducedMotion.matches ||
-          isLiteMode ||
-          document.hidden ||
-          !isVisible
-        ) {
-          return;
-        }
-
-        scope = createScope({ root: track });
-        scope.add(() => {
-          utils.set(track, { x: 0 });
-          animation = animate(track, {
-            x: -distance,
-            duration: Math.max(36_000, distance * 34),
-            ease: "linear",
-            loop: true,
-            autoplay: false,
-          });
-        });
-
-        viewport.dataset.marqueeStatic = "false";
-        track.dataset.marqueeReady = "true";
-        syncMarquee();
-      } catch {
-        // Keep the original cards manually scrollable if the animation chunk fails.
-        resetAnimation(true);
-      }
+      loopDistanceRef.current = distance;
+      viewport.scrollLeft = 0;
+      viewport.dataset.marqueeStatic = "false";
+      track.dataset.marqueeReady = "true";
+      animation = track.animate(
+        [{ transform: "translateX(0)" }, { transform: `translateX(${-distance}px)` }],
+        { duration: Math.max(36_000, distance * 34), iterations: Infinity },
+      );
+      animationRef.current = animation;
+      syncMarquee();
     };
 
     const scheduleStart = () => {
-      if (!isVisible) return;
       if (frame !== null) window.cancelAnimationFrame(frame);
       frame = window.requestAnimationFrame(() => {
         frame = null;
-        void start();
+        start();
       });
     };
 
@@ -590,8 +618,7 @@ export function Stories({ items }: { items: Testimonial[] }) {
         : new IntersectionObserver(
             (entries) => {
               isVisible = Boolean(entries[0]?.isIntersecting);
-              if (isVisible) scheduleStart();
-              else syncMarquee();
+              syncMarquee();
             },
             { threshold: 0.05, rootMargin: "120px 0px" },
           );
@@ -608,42 +635,21 @@ export function Stories({ items }: { items: Testimonial[] }) {
       window.addEventListener("resize", scheduleStart, { passive: true });
     }
 
-    const handleVisibilityChange = () => {
-      if (
-        !document.hidden &&
-        isVisible &&
-        !animation &&
-        !isLiteMode &&
-        !reducedMotion.matches
-      ) {
-        scheduleStart();
-        return;
-      }
-
-      syncMarquee();
-    };
     syncMarqueeRef.current = syncMarquee;
-    document.addEventListener("visibilitychange", handleVisibilityChange);
+    document.addEventListener("visibilitychange", syncMarquee);
     const unsubscribeMotion = subscribeMediaQuery(
       reducedMotion,
       scheduleStart,
     );
 
-    if (itemCount < 2) {
-      resetAnimation(true);
-    } else if (isLiteMode || reducedMotion.matches) {
-      resetAnimation(true);
-    } else if (isVisible) {
-      scheduleStart();
-    }
+    start();
 
     return () => {
-      generation += 1;
       if (frame !== null) window.cancelAnimationFrame(frame);
       visibilityObserver?.disconnect();
       resizeObserver?.disconnect();
       window.removeEventListener("resize", scheduleStart);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      document.removeEventListener("visibilitychange", syncMarquee);
       unsubscribeMotion();
       syncMarqueeRef.current = null;
       resetAnimation(false);
@@ -677,16 +683,29 @@ export function Stories({ items }: { items: Testimonial[] }) {
         </div>
       </div>
 
-      {/* The marquee moves independently of the continuously looping muted previews. */}
+      {/* Testimonial marquee. */}
       <div
         ref={viewportRef}
         role="group"
         data-marquee-static="true"
-        className="story-marquee-viewport mt-[clamp(28px,3.2vw,48px)] w-full overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-600"
+        className="story-marquee-viewport select-none data-[marquee-static=false]:cursor-grab data-[marquee-static=false]:touch-pan-y mt-[clamp(28px,3.2vw,48px)] w-full overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-600"
         tabIndex={0}
-        aria-label="Student testimonials. Automatic motion pauses while hovered or focused. Scroll horizontally when automatic motion is unavailable."
+        aria-label="Student testimonials. Automatic motion pauses while hovered or focused. Drag or swipe to browse."
         onPointerEnter={handlePointerEnter}
         onPointerLeave={handlePointerLeave}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerEnd}
+        onPointerCancel={handlePointerEnd}
+        onDragStart={(event) => event.preventDefault()}
+        onClickCapture={(event) => {
+          // A drag that ends on a play button must not open the video.
+          if (draggedRef.current && event.detail > 0) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+          draggedRef.current = false;
+        }}
         onFocus={handleFocus}
         onBlur={handleBlur}
       >

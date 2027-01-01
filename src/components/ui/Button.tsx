@@ -24,7 +24,7 @@ type SharedButtonProps = {
 export type ButtonLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & SharedButtonProps;
 
 const baseClass =
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-sans text-sm font-semibold transition-colors duration-150 outline-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent-600 motion-reduce:transition-none";
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-sans text-sm font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent-600 motion-reduce:transition-none";
 
 const sizeClasses: Record<ButtonSize, string> = {
   medium: "h-9 px-3",

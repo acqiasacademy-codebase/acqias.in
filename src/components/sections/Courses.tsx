@@ -125,7 +125,7 @@ function CourseCard({ course, featured = false }: CourseCardProps) {
         <ButtonLink
           href="#counselling"
           variant="primary"
-          className="featured-course-cta mt-5 w-full self-center border-2 border-white/20 bg-white/10 text-white hover:bg-white/20 focus-visible:outline-accent-600 sm:max-w-[320px]"
+          className="mt-5 w-full self-center border-2 border-white/20 bg-white/10 text-white hover:bg-white/20 active:bg-white/25 focus-visible:outline-accent-600 sm:max-w-[320px]"
         >
           Ask about this course
         </ButtonLink>
@@ -157,7 +157,7 @@ export function Courses({ courses }: { courses: Course[] }) {
   return (
     <Section
       id="courses"
-      title="Programmes for every stage"
+      title="Find the right programme for you"
       intro="OCS courses are available in offline, online and hybrid modes."
     >
       <Reveal className="mx-auto grid w-full max-w-[1280px] grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-6 lg:gap-5">

@@ -13,56 +13,7 @@ export function Hero() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [videoEnabled, setVideoEnabled] = useState(false);
   const [videoPlaying, setVideoPlaying] = useState(false);
-  const { isLiteMode } = usePerformanceMode();
-
-  // Keep the animation library out of the initial bundle and skip it in Lite Mode.
-  useEffect(() => {
-    const root = rootRef.current;
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    );
-    if (!root || isLiteMode || reducedMotion.matches) return;
-
-    let disposed = false;
-    let scope: { revert: () => void } | undefined;
-    const unsubscribeMotion = subscribeMediaQuery(
-      reducedMotion,
-      (event) => {
-        if (event.matches) {
-          disposed = true;
-          scope?.revert();
-        }
-      },
-    );
-
-    void import("animejs")
-      .then(({ animate, createScope, stagger }) => {
-        if (disposed) return;
-
-        scope = createScope({ root }).add(() => {
-          const targets = Array.from(
-            root.querySelectorAll<HTMLElement>("[data-hero-intro]"),
-          );
-
-          animate(targets, {
-            opacity: [0, 1],
-            y: [14, 0],
-            delay: stagger(85),
-            duration: 680,
-            ease: "out(3)",
-          });
-        });
-      })
-      .catch(() => {
-        // The hero remains fully visible if the optional animation chunk fails.
-      });
-
-    return () => {
-      disposed = true;
-      unsubscribeMotion();
-      scope?.revert();
-    };
-  }, [isLiteMode]);
+  const { isLiteMode, isMotionPaused } = usePerformanceMode();
 
   // Enable the background video on every screen size. Keep the poster for
   // reduced-motion and Lite Mode visitors, where avoiding autoplay is intentional.
@@ -101,13 +52,17 @@ export function Hero() {
       return;
     }
 
+    if (isMotionPaused) {
+      video.pause();
+      return;
+    }
+
     let playbackTimer = 0;
     let isVisible = false;
 
     const startPlayback = () => {
       if (document.hidden || !isVisible) return;
 
-      video.load();
       void video.play().catch(() => {
         // The optimized poster remains visible if autoplay is unavailable.
       });
@@ -115,7 +70,7 @@ export function Hero() {
 
     const schedulePlayback = () => {
       window.clearTimeout(playbackTimer);
-      if (!document.hidden && isVisible) {
+      if (!document.hidden && isVisible && document.readyState === "complete") {
         playbackTimer = window.setTimeout(startPlayback, 800);
       }
     };
@@ -147,11 +102,7 @@ export function Hero() {
 
     observer?.observe(root);
 
-    if (isVisible && document.readyState === "complete") {
-      schedulePlayback();
-    } else if (isVisible) {
-      window.addEventListener("load", schedulePlayback, { once: true });
-    }
+    window.addEventListener("load", schedulePlayback, { once: true });
 
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
@@ -162,7 +113,7 @@ export function Hero() {
       observer?.disconnect();
       video.pause();
     };
-  }, [videoEnabled, isLiteMode]);
+  }, [videoEnabled, isLiteMode, isMotionPaused]);
 
   return (
     <section
@@ -184,7 +135,7 @@ export function Hero() {
         <video
           ref={videoRef}
           onPlaying={() => setVideoPlaying(true)}
-          onPause={() => setVideoPlaying(false)}
+          onEmptied={() => setVideoPlaying(false)}
           className={`pointer-events-none absolute inset-0 z-[1] h-full w-full scale-[1.10] object-cover object-center transition-opacity duration-500 motion-reduce:transition-none sm:scale-100 ${videoPlaying ? "opacity-100" : "opacity-0"}`}
           muted
           loop
@@ -223,16 +174,14 @@ export function Hero() {
         <div className="relative z-20 grid w-full items-end gap-7 px-5 pb-8 pt-24 sm:gap-8 sm:px-8 sm:pb-10 sm:pt-32 lg:grid-cols-[minmax(0,1fr)_auto] lg:px-14 lg:pb-14 lg:pt-36">
           <div>
             <h1
-              data-hero-intro
               id="hero-title"
-              className="max-w-3xl t-hero leading-[1.15]!"
+              className="hero-rise max-w-4xl t-hero leading-[1.15]!"
             >
-              Where Aspirants Become Administrators.
+              Where Aspirants Become Administrators....
             </h1>
 
             <p
-              data-hero-intro
-              className="mt-5 max-w-[520px] t-hero-lead text-text-white/90 sm:mt-6"
+              className="hero-fade mt-5 max-w-[520px] t-hero-lead text-text-white/90 sm:mt-6"
             >
               Focused OCS preparation with experienced faculty, regular
               practice and guidance for Prelims, Mains and Interview.

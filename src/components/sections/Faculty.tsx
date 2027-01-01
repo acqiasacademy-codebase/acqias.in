@@ -3,7 +3,7 @@
 
 import {
   useCallback,
-  useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -13,7 +13,6 @@ import {
 
 import Image from "next/image";
 import { usePerformanceMode } from "@/components/performance/PerformanceProvider";
-import { subscribeMediaQuery } from "@/lib/media-query";
 import {
   RiArrowLeftLine,
   RiArrowRightLine,
@@ -168,70 +167,55 @@ export function Faculty({
     [selectedIndex, goTo]
   );
 
-  /**
-   * Load the animation library only after a faculty change and only when
-   * motion is allowed. This keeps it out of the initial page bundle.
-   */
-  useEffect(() => {
+  /** Web Animations API, applied before paint so new content never flashes. */
+  useLayoutEffect(() => {
     const root = rootRef.current;
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    );
+    if (!root || previousIndex.current === selectedIndex) return;
+    previousIndex.current = selectedIndex;
 
-    if (!root) return;
-    if (isLiteMode || reducedMotion.matches) {
-      previousIndex.current = selectedIndex;
-      setLeavingIndex(null);
+    if (
+      isLiteMode ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       return;
     }
-    if (previousIndex.current === selectedIndex) return;
 
-    previousIndex.current = selectedIndex;
-    let disposed = false;
-    let scope: { revert: () => void } | undefined;
-    const unsubscribeMotion = subscribeMediaQuery(
-      reducedMotion,
-      (event) => {
-        if (event.matches) {
-          disposed = true;
-          scope?.revert();
-          setLeavingIndex(null);
-        }
-      },
-    );
+    const animations: Animation[] = [];
+    const run = (
+      selector: string,
+      keyframes: Keyframe[],
+      options: KeyframeAnimationOptions,
+      stagger = 0,
+    ) =>
+      root.querySelectorAll(selector).forEach((element, index) => {
+        animations.push(
+          element.animate(keyframes, {
+            fill: "backwards",
+            ...options,
+            delay: index * stagger,
+          }),
+        );
+      });
 
-    void import("animejs")
-      .then(({ animate, createScope, stagger }) => {
-        if (disposed) return;
+    run("[data-faculty-leaving]", [{ opacity: 1 }, { opacity: 0 }], {
+      duration: 520,
+      easing: "ease-in-out",
+      fill: "forwards",
+    });
+    run("[data-faculty-image]", [{ scale: "1.07" }, { scale: "1" }], {
+      duration: 700,
+      easing: "ease-out",
+    }, 50);
+    run("[data-faculty-info]", [{ opacity: 0 }, { opacity: 1 }], {
+      duration: 420,
+      easing: "ease-out",
+    });
 
-        scope = createScope({ root }).add(() => {
-          animate("[data-faculty-leaving]", {
-            opacity: [1, 0],
-            duration: 520,
-            ease: "inOut(2)",
-            onComplete: () => setLeavingIndex(null),
-          });
-
-          animate("[data-faculty-image]", {
-            scale: [1.07, 1],
-            duration: 700,
-            delay: stagger(50),
-            ease: "out(3)",
-          });
-
-          animate("[data-faculty-info]", {
-            opacity: [0, 1],
-            duration: 420,
-            ease: "out(2)",
-          });
-        });
-      })
-      .catch(() => setLeavingIndex(null));
+    const timer = window.setTimeout(() => setLeavingIndex(null), 520);
 
     return () => {
-      disposed = true;
-      unsubscribeMotion();
-      scope?.revert();
+      window.clearTimeout(timer);
+      animations.forEach((animation) => animation.cancel());
     };
   }, [selectedIndex, isLiteMode]);
 
@@ -344,7 +328,7 @@ export function Faculty({
             aria-current={
               index === selectedIndex ? "true" : undefined
             }
-            className="group flex h-6 min-w-0 flex-1 items-center focus-visible:outline-none"
+            className="group flex h-6 min-w-0 flex-1 items-center focus-visible:outline-hidden"
           >
             <span
               className={[
@@ -373,7 +357,7 @@ export function Faculty({
           id="faculty-heading"
           className="t-section text-text-primary"
         >
-          Meet the faculty
+          Meet our Mentors
         </h2>
 
         {total > 1 ? (
@@ -382,7 +366,7 @@ export function Faculty({
               type="button"
               onClick={() => step(-1)}
               aria-label="Previous faculty member"
-              className="flex size-11 items-center justify-center rounded-full border border-border-button-default text-text-primary transition-colors hover:bg-background-secondary-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary focus-visible:ring-offset-2"
+              className="flex size-11 items-center justify-center rounded-full border border-border-button-default text-text-primary transition-colors hover:bg-background-secondary-default focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-text-primary focus-visible:ring-offset-2"
             >
               <RiArrowLeftLine size={19} />
             </button>
@@ -391,7 +375,7 @@ export function Faculty({
               type="button"
               onClick={() => step(1)}
               aria-label="Next faculty member"
-              className="flex size-11 items-center justify-center rounded-full border border-border-button-default text-text-primary transition-colors hover:bg-background-secondary-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary focus-visible:ring-offset-2"
+              className="flex size-11 items-center justify-center rounded-full border border-border-button-default text-text-primary transition-colors hover:bg-background-secondary-default focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-text-primary focus-visible:ring-offset-2"
             >
               <RiArrowRightLine size={19} />
             </button>
@@ -497,7 +481,7 @@ export function Faculty({
               className={[
                 "group relative min-w-0 overflow-hidden rounded-media",
                 "bg-background-secondary-default text-left",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary focus-visible:ring-offset-2",
+                "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-text-primary focus-visible:ring-offset-2",
                 "md:[grid-column:var(--gc)] md:[grid-row:var(--gr)]",
                 isActive
                   ? "block aspect-[4/4.7] cursor-default md:aspect-auto md:h-full md:min-h-[420px]"
