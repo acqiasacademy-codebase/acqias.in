@@ -89,7 +89,12 @@ export function PerformanceProvider({ children }: { children: ReactNode }) {
 
     syncAutomaticMode();
 
-    connection?.addEventListener("change", syncAutomaticMode);
+    // Speed estimates drift during a visit (often because our own videos are
+    // downloading), so after load only an explicit Data Saver switch counts.
+    const handleConnectionChange = () => {
+      if (connection?.saveData) syncAutomaticMode();
+    };
+    connection?.addEventListener("change", handleConnectionChange);
     // Safari versions before 14 use addListener/removeListener.
     if (typeof motionPreference.addEventListener === "function") {
       motionPreference.addEventListener("change", syncAutomaticMode);
@@ -98,7 +103,7 @@ export function PerformanceProvider({ children }: { children: ReactNode }) {
     }
 
     return () => {
-      connection?.removeEventListener("change", syncAutomaticMode);
+      connection?.removeEventListener("change", handleConnectionChange);
       if (typeof motionPreference.removeEventListener === "function") {
         motionPreference.removeEventListener("change", syncAutomaticMode);
       } else {

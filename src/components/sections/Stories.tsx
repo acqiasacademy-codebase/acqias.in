@@ -56,8 +56,6 @@ function Person({ item }: { item: Testimonial }) {
 
 type StoryCardProps = {
   item: Testimonial;
-  index: number;
-  total: number;
   cardKey: string;
   playing: boolean;
   duplicate?: boolean;
@@ -67,8 +65,6 @@ type StoryCardProps = {
 
 const StoryCard = memo(function StoryCard({
   item,
-  index,
-  total,
   cardKey,
   playing,
   duplicate = false,
@@ -215,16 +211,10 @@ const StoryCard = memo(function StoryCard({
     };
   }, [playing, closePlayer]);
 
-  const cardLabel = isVideo
-    ? `Video testimonial from ${studentName}`
-    : `Written testimonial from ${studentName}`;
 
   return (
     <li
       data-story-card
-      role="group"
-      aria-roledescription="slide"
-      aria-label={`${cardLabel}, ${index + 1} of ${total}`}
       aria-hidden={duplicate && !playing ? true : undefined}
       className={cardBase}
     >
@@ -717,7 +707,6 @@ export function Stories({ items }: { items: Testimonial[] }) {
         >
           {renderedItems.map((item, index) => {
             const duplicate = index >= itemCount;
-            const sourceIndex = index % itemCount;
             const cardKey = getCardKey(item, index);
 
             return (
@@ -725,8 +714,6 @@ export function Stories({ items }: { items: Testimonial[] }) {
                 key={`${duplicate ? "duplicate" : "original"}-${cardKey}`}
                 cardKey={cardKey}
                 item={item}
-                index={sourceIndex}
-                total={itemCount}
                 playing={activePlayingKey === cardKey}
                 duplicate={duplicate}
                 onPlay={handlePlay}

@@ -17,7 +17,7 @@ export function Cta() {
             <div className="mt-6 grid gap-3">
               <ButtonLink
                 href={`https://wa.me/${site.phone.replace(/\D/g, "")}`}
-                className="w-full !bg-[#25D366] !text-white hover:!bg-[#1DA851] active:!bg-[#128C7E] focus-visible:!ring-[#128C7E]"
+                className="w-full !bg-[#25D366] !text-[#052E16] hover:!bg-[#1DA851] active:!bg-[#20BD5A] focus-visible:!ring-[#128C7E]"
                 leadingIcon={RiWhatsappLine}
               >
                 Chat on WhatsApp
